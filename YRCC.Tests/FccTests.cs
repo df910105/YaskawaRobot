@@ -227,5 +227,202 @@ namespace YRCC.Tests
             Assert.Equal((ushort)0xE28C, err);
             Assert.Equal(1, packetCount);
         }
+
+        [Fact]
+        public void FileSave_AbortsWhenInitialRequestRejected()
+        {
+            using var server = new MockHsesServer(req =>
+                MockHsesServer.BuildAnswer(0x02, req.RequestId, 0, 0x16, status: 0x1F, addedStatus: 0xE29C));
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileSave("MISSING.JBI", out byte[] data, out ushort err);
+
+            Assert.Equal(0x1F, status);
+            Assert.Equal((ushort)0xE29C, err);
+            Assert.Empty(data);
+        }
+
+        [Fact]
+        public void FileSave_DoesNotWriteLocalFileWhenControllerReturnsAddedStatus()
+        {
+            using var server = new MockHsesServer(req =>
+                MockHsesServer.BuildAnswer(0x02, req.RequestId, 0x80000001, 0x16, addedStatus: 0xE29C));
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+            string tempFile = Path.Combine(Path.GetTempPath(), $"yrcc_save_error_{Guid.NewGuid():N}.jbi");
+
+            try
+            {
+                int status = client.FileSave("MISSING.JBI", tempFile, out ushort err);
+
+                Assert.Equal(0, status);
+                Assert.Equal((ushort)0xE29C, err);
+                Assert.False(File.Exists(tempFile));
+            }
+            finally
+            {
+                if (File.Exists(tempFile)) File.Delete(tempFile);
+            }
+        }
+
+        [Fact]
+        public void FileLoad_AbortsWhenADataBlockIsRejected()
+        {
+            int packetCount = 0;
+            using var server = new MockHsesServer(req =>
+            {
+                packetCount++;
+                if (req.Ack == PacketHeader.HEADER_ACK_REQUEST)
+                {
+                    return MockHsesServer.BuildAnswer(0x02, req.RequestId, 0, 0x15);
+                }
+
+                Assert.Equal(1u, req.BlockNo);
+                return MockHsesServer.BuildAnswer(0x02, req.RequestId, req.BlockNo, 0x15, status: 0x1F, addedStatus: 0xE28C);
+            });
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileLoad("UPLOAD.JBI", Enumerable.Range(0, 500).Select(i => (byte)i).ToArray(), out ushort err);
+
+            Assert.Equal(0x1F, status);
+            Assert.Equal((ushort)0xE28C, err);
+            Assert.Equal(2, packetCount);
+        }
+
+        [Fact]
+        public void FileLoad_EmptyFileSendsOneEmptyFinalBlock()
+        {
+            uint receivedBlockNo = 0;
+            int receivedPayloadSize = -1;
+            using var server = new MockHsesServer(req =>
+            {
+                if (req.Ack == PacketHeader.HEADER_ACK_REQUEST)
+                {
+                    return MockHsesServer.BuildAnswer(0x02, req.RequestId, 0, 0x15);
+                }
+
+                receivedBlockNo = req.BlockNo;
+                receivedPayloadSize = req.Payload.Length;
+                return MockHsesServer.BuildAnswer(0x02, req.RequestId, req.BlockNo, 0x15);
+            });
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileLoad("EMPTY.JBI", Array.Empty<byte>(), out ushort err);
+
+            Assert.Equal(0, status);
+            Assert.Equal((ushort)0, err);
+            Assert.Equal(0x80000001u, receivedBlockNo);
+            Assert.Equal(0, receivedPayloadSize);
+        }
+
+        [Fact]
+        public void FileLoad_ExactMaximumBlockSizeSendsSingleFinalBlock()
+        {
+            uint receivedBlockNo = 0;
+            int receivedPayloadSize = 0;
+            using var server = new MockHsesServer(req =>
+            {
+                if (req.Ack == PacketHeader.HEADER_ACK_REQUEST)
+                {
+                    return MockHsesServer.BuildAnswer(0x02, req.RequestId, 0, 0x15);
+                }
+
+                receivedBlockNo = req.BlockNo;
+                receivedPayloadSize = req.Payload.Length;
+                return MockHsesServer.BuildAnswer(0x02, req.RequestId, req.BlockNo, 0x15);
+            });
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileLoad("EXACT.JBI", new byte[PacketHeader.MAX_DATA_SIZE], out ushort err);
+
+            Assert.Equal(0, status);
+            Assert.Equal((ushort)0, err);
+            Assert.Equal(0x80000001u, receivedBlockNo);
+            Assert.Equal(PacketHeader.MAX_DATA_SIZE, receivedPayloadSize);
+            Assert.Single(server.ReceivedPackets, packet => packet.Ack == PacketHeader.HEADER_ACK_NOT_REQUEST);
+        }
+
+        [Fact]
+        public void FileList_InitialControllerErrorReturnsEmptyList()
+        {
+            using var server = new MockHsesServer(req =>
+                MockHsesServer.BuildAnswer(0x02, req.RequestId, 0, 0x32, status: 0x1F, addedStatus: 0xE2A7));
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileList("*.JBI", out string[] files, out ushort err);
+
+            Assert.Equal(0x1F, status);
+            Assert.Equal((ushort)0xE2A7, err);
+            Assert.Empty(files);
+        }
+
+        [Fact]
+        public void FileSave_TruncatedReplyMidTransferReturnsConnectionErrorAndNoData()
+        {
+            using var server = new MockHsesServer(req =>
+            {
+                if (req.Ack == PacketHeader.HEADER_ACK_REQUEST)
+                {
+                    return MockHsesServer.BuildAnswer(0x02, req.RequestId, 0x00000001, 0x16, payload: new byte[] { 1, 2, 3 });
+                }
+
+                return new byte[] { 0x59, 0x45, 0x52 };
+            });
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileSave("TESTJOB.JBI", out byte[] data, out ushort err);
+
+            Assert.Equal(1, status);
+            Assert.Equal((ushort)0, err);
+            Assert.Empty(data);
+            Assert.False(client.IsConnectOK);
+        }
+
+        [Fact]
+        public void FileSave_TimeoutMidTransferReturnsConnectionErrorAndNoData()
+        {
+            using var server = new MockHsesServer(req =>
+                req.Ack == PacketHeader.HEADER_ACK_REQUEST
+                    ? MockHsesServer.BuildAnswer(0x02, req.RequestId, 0x00000001, 0x16, payload: new byte[] { 1, 2, 3 })
+                    : null);
+            using var client = new YHSES("127.0.0.1", 100) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileSave("TESTJOB.JBI", out byte[] data, out ushort err);
+
+            Assert.Equal(1, status);
+            Assert.NotEqual((ushort)0, err);
+            Assert.Empty(data);
+            Assert.False(client.IsConnectOK);
+        }
+
+        [Fact]
+        public void FileSave_NonFinalBlockWithAddedStatusStopsWithoutAcking()
+        {
+            using var server = new MockHsesServer(req =>
+                MockHsesServer.BuildAnswer(0x02, req.RequestId, 0x00000001, 0x16, addedStatus: 0xE29C, payload: new byte[] { 1, 2, 3 }));
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileSave("TESTJOB.JBI", out byte[] data, out ushort err);
+
+            Assert.Equal(0, status);
+            Assert.Equal((ushort)0xE29C, err);
+            Assert.Equal(new byte[] { 1, 2, 3 }, data);
+            Assert.Single(server.ReceivedPackets);
+        }
+
+        [Fact]
+        public void FileList_ControllerErrorMidTransferReturnsEmptyList()
+        {
+            using var server = new MockHsesServer(req =>
+                req.Ack == PacketHeader.HEADER_ACK_REQUEST
+                    ? MockHsesServer.BuildAnswer(0x02, req.RequestId, 0x00000001, 0x32, payload: Encoding.UTF8.GetBytes("A.JBI\r\n"))
+                    : MockHsesServer.BuildAnswer(0x02, req.RequestId, req.BlockNo, 0x32, status: 0x1F, addedStatus: 0xE2B1));
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_FILE_CONTROL = server.Port };
+
+            int status = client.FileList("*.JBI", out string[] files, out ushort err);
+
+            Assert.Equal(0x1F, status);
+            Assert.Equal((ushort)0xE2B1, err);
+            Assert.Empty(files);
+        }
     }
 }

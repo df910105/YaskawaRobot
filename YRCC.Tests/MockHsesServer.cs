@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,6 +42,7 @@ namespace YRCC.Tests
         private readonly UdpClient _udp;
         private readonly CancellationTokenSource _cts = new CancellationTokenSource();
         private readonly Task _loopTask;
+        private Exception _handlerException;
 
         public int Port { get; }
         public ConcurrentQueue<ReceivedHsesPacket> ReceivedPackets { get; } = new ConcurrentQueue<ReceivedHsesPacket>();
@@ -62,7 +64,19 @@ namespace YRCC.Tests
                     var pkt = new ReceivedHsesPacket(result.Buffer);
                     ReceivedPackets.Enqueue(pkt);
 
-                    byte[] reply = handler(pkt);
+                    byte[] reply;
+                    try
+                    {
+                        reply = handler(pkt);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Keep the first failure (e.g. an Assert inside the handler) and rethrow it on Dispose,
+                        // so the test reports the real cause instead of a client timeout.
+                        Interlocked.CompareExchange(ref _handlerException, ex, null);
+                        continue;
+                    }
+
                     if (reply != null)
                     {
                         await _udp.SendAsync(reply, reply.Length, result.RemoteEndPoint);
@@ -122,6 +136,12 @@ namespace YRCC.Tests
                 // Ignore task cancellation/shutdown exceptions
             }
             _cts.Dispose();
+
+            Exception handlerException = Volatile.Read(ref _handlerException);
+            if (handlerException != null)
+            {
+                ExceptionDispatchInfo.Capture(handlerException).Throw();
+            }
         }
     }
 }
