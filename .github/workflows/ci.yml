@@ -1,6 +1,6 @@
 # CI: build + pack on PR / push to main; additionally create a GitHub Release on v* tags.
 # To release: bump <Version> in YRCC/YRCC.csproj, merge, then push a matching tag, e.g.
-#   git tag v1.0.0-beta.1 && git push origin v1.0.0-beta.1
+#   git tag v1.0.1 && git push origin v1.0.1
 # The workflow fails if the tag does not match <Version>.
 name: CI
 
