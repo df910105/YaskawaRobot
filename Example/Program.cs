@@ -92,12 +92,12 @@ namespace Example
 
                 //RCC06
                 Posistion r = new Posistion();
-                rt = yrc1000.RobotPosR(1, ref r, out err);
+                rt = yrc1000.ReadRobotPos(1, ref r, out err);
                 ErrMsg(rt, err);
                 Console.WriteLine(r);
                 //RCC06
                 Posistion r1 = new Posistion();
-                rt = yrc1000.RobotPosR(101, ref r1, out err);
+                rt = yrc1000.ReadRobotPos(101, ref r1, out err);
                 ErrMsg(rt, err);
                 Console.WriteLine(r1);
 
@@ -195,13 +195,13 @@ namespace Example
 
                 //RCC16
                 Posistion p = new Posistion();
-                rt = yrc1000.PosDataR(0, ref p, out err);
+                rt = yrc1000.ReadPosData(0, ref p, out err);
                 ErrMsg(rt, err);
                 Console.WriteLine(p);
-                rt = yrc1000.PosDataR(1, ref p, out err);
+                rt = yrc1000.ReadPosData(1, ref p, out err);
                 ErrMsg(rt, err);
                 Console.WriteLine(p);
-                rt = yrc1000.PosDataR(2, ref p, out err);
+                rt = yrc1000.ReadPosData(2, ref p, out err);
                 Console.WriteLine(p);
                 ErrMsg(rt, err);
 
@@ -218,7 +218,7 @@ namespace Example
                 };
                 p.DataType = 0;
                 Console.WriteLine(p);
-                rt = yrc1000.PosDataW(3, p, out err);
+                rt = yrc1000.WritePosData(3, p, out err);
                 ErrMsg(rt, err);
 
                 //RCC19
@@ -275,12 +275,166 @@ namespace Example
 
                 #endregion
 
+                #region -- Untested --
+                Console.WriteLine("----------Untested----------\r\n");
+
+                /*
+                //RCC05 軸名稱（R1）
+                AxisName axisName = new AxisName();
+                rt = yrc1000.ReadAxisName(1, ref axisName, out err);
+                Console.WriteLine($"{axisName.Axis_1}, {axisName.Axis_2}, {axisName.Axis_3}, {axisName.Axis_4}, " +
+                    $"{axisName.Axis_5}, {axisName.Axis_6}, {axisName.Axis_7}, {axisName.Axis_8}");
+                ErrMsg(rt, err);
+
+                //RCC07 位置偏差（R1，單位 pulse；Axis_n 為第 n 個存在的軸）
+                Axis posError = new Axis();
+                rt = yrc1000.ReadPosErrorData(1, ref posError, out err);
+                Console.WriteLine(posError);
+                ErrMsg(rt, err);
+
+                //RCC08 扭力（R1，原始值，單位未定義）
+                Axis torque = new Axis();
+                rt = yrc1000.ReadTorqueData(1, ref torque, out err);
+                Console.WriteLine(torque);
+                ErrMsg(rt, err);
+
+                //RCC08 扭力單位確認：只讀取，不會移動機器人。請在伺服 ON、靜止狀態下手動擺好各姿勢再記錄。
+                //建議先註解掉 Main 開頭的兩個 Timer，避免輸出混在一起。
+                LogTorqueByPosture(yrc1000, 1);
+
+                //RCC17 基底位置變數 BP（讀 BP000，寫入 BP001 後讀回比對）
+                BasePosistion bp = new BasePosistion();
+                rt = yrc1000.ReadBasePosData(0, ref bp, out err);
+                Console.WriteLine(bp);
+                ErrMsg(rt, err);
+                bp.DataType = 0; //0: Pulse, 16: 基底座標（μm）
+                bp.AxisData = new Axis { Axis_1 = 1000 };
+                rt = yrc1000.WriteBasePosData(1, bp, out err);
+                ErrMsg(rt, err);
+                rt = yrc1000.ReadBasePosData(1, ref bp, out err);
+                Console.WriteLine(bp);
+                ErrMsg(rt, err);
+
+                //RCC18 外部軸變數 EX（DataType 只能是 0: Pulse；讀 EX000，寫入 EX001 後讀回比對）
+                BasePosistion ex = new BasePosistion();
+                rt = yrc1000.ReadExAxisData(0, ref ex, out err);
+                Console.WriteLine(ex);
+                ErrMsg(rt, err);
+                ex.DataType = 0;
+                ex.AxisData = new Axis { Axis_1 = 1000 };
+                rt = yrc1000.WriteExAxisData(1, ex, out err);
+                ErrMsg(rt, err);
+                rt = yrc1000.ReadExAxisData(1, ref ex, out err);
+                Console.WriteLine(ex);
+                ErrMsg(rt, err);
+
+                //RCC20 HLock（鎖定教導盒、外部訊號操作）
+                rt = yrc1000.HLockSwitch(SWITCH.ON, out err);
+                ErrMsg(rt, err);
+                SpinWait.SpinUntil(() => false, 2000);
+                rt = yrc1000.HLockSwitch(SWITCH.OFF, out err);
+                ErrMsg(rt, err);
+
+                //FCC01 檔案控制：列出 → 下載 → 上傳 → 刪除
+                //注意：FileLoad 會覆寫、FileDelete 會刪除控制器上的檔案，請使用測試用的 JOB 名稱。
+                string[] jobs;
+                rt = yrc1000.FileList("*.JBI", out jobs, out err);
+                Console.WriteLine(string.Join("\r\n", jobs));
+                ErrMsg(rt, err); //沒有符合的檔案時 err 可能為 E2A7
+
+                rt = yrc1000.FileSave("TEST.JBI", @"C:\temp\TEST.JBI", out err);
+                ErrMsg(rt, err); //檔案不存在時 err 可能為 E29C，且不會建立本機檔案
+
+                byte[] jobBytes;
+                rt = yrc1000.FileSave("TEST.JBI", out jobBytes, out err);
+                Console.WriteLine($"downloaded {jobBytes.Length} bytes");
+                ErrMsg(rt, err);
+
+                rt = yrc1000.FileLoad("TEST.JBI", @"C:\temp\TEST.JBI", out err);
+                ErrMsg(rt, err);
+
+                rt = yrc1000.FileDelete("TEST.JBI", out err);
+                ErrMsg(rt, err);
+                */
+
+                #endregion
+
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
             }
             Console.ReadLine();
+        }
+
+        /// <summary>
+        /// 用來推測 ReadTorqueData 原始值的意義：在不同姿勢下各取樣數次，最後列出比較表。
+        /// 判讀方式：
+        /// 1. 重力方向相反的姿勢（例如手臂前伸 / 後伸），L、U 軸的值應該變號 → 確認有號整數解析正確。
+        /// 2. S 軸繞垂直軸旋轉、不承受重力，靜止時應接近 0。
+        /// 3. 手臂水平伸直時 L 軸的大小：約數十 → 可能是 1%（額定扭力）；約數千 → 可能是 0.01%。
+        /// </summary>
+        /// <param name="robot">已建立的 YHSES</param>
+        /// <param name="group">控制群組（1: R1）</param>
+        private static void LogTorqueByPosture(YHSES robot, ushort group)
+        {
+            const int samples = 10;
+            const int intervalMs = 50;
+            var rows = new System.Collections.Generic.List<Tuple<string, double[], int[], int[]>>();
+
+            while (true)
+            {
+                Console.Write("姿勢名稱（直接按 ENTER 結束）: ");
+                string label = Console.ReadLine();
+                if (string.IsNullOrWhiteSpace(label)) break;
+
+                var sum = new double[8];
+                var min = new int[8];
+                var max = new int[8];
+                int ok = 0;
+                for (int i = 0; i < samples; i++)
+                {
+                    var axis = new Axis();
+                    int rt = robot.ReadTorqueData(group, ref axis, out ushort err);
+                    if (rt != 0)
+                    {
+                        ErrMsg(rt, err);
+                        continue;
+                    }
+
+                    int[] v = { axis.Axis_1, axis.Axis_2, axis.Axis_3, axis.Axis_4,
+                                axis.Axis_5, axis.Axis_6, axis.Axis_7, axis.Axis_8 };
+                    for (int a = 0; a < 8; a++)
+                    {
+                        sum[a] += v[a];
+                        min[a] = ok == 0 ? v[a] : Math.Min(min[a], v[a]);
+                        max[a] = ok == 0 ? v[a] : Math.Max(max[a], v[a]);
+                    }
+                    ok++;
+                    Thread.Sleep(intervalMs);
+                }
+
+                if (ok == 0)
+                {
+                    Console.WriteLine("讀取全部失敗，略過此姿勢。");
+                    continue;
+                }
+
+                var avg = new double[8];
+                for (int a = 0; a < 8; a++) avg[a] = sum[a] / ok;
+                rows.Add(Tuple.Create(label, avg, min, max));
+                Console.WriteLine($"  avg: {string.Join(", ", Array.ConvertAll(avg, x => x.ToString("F1")))}");
+            }
+
+            Console.WriteLine("\r\n===== 扭力原始值比較（平均 [最小~最大]）=====");
+            foreach (var row in rows)
+            {
+                Console.WriteLine(row.Item1);
+                for (int a = 0; a < 8; a++)
+                {
+                    Console.WriteLine($"  Axis_{a + 1}: {row.Item2[a],10:F1} [{row.Item3[a]} ~ {row.Item4[a]}]");
+                }
+            }
         }
 
         private static void ErrMsg(int rt, ushort err)
