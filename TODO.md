@@ -25,7 +25,8 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [ ] `req_id` is always 0, so responses aren't matched to requests (a late packet after a timeout can be read by the next request)
 - [ ] `DisplayMessage` has no length limit check (confirm the protocol's maximum length first)
 - [ ] The `Read*` decoders don't check `data.Length`; a short response throws `ArgumentException`
-- [ ] No automated tests; only tested on YRC1000, DX200 / FS100 untested
+- [x] Automated tests added (`YRCC.Tests`, xUnit + local UDP mock server, runs in CI); still only hardware-tested on YRC1000, DX200 / FS100 untested
+- [ ] Extend tests to the remaining RCC01~RCC26 commands, short-response handling, and timeout behavior
 
 ## Features
 
