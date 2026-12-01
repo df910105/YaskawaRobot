@@ -15,9 +15,13 @@ namespace YRCC.Packet
         readonly byte[] data;
 
         public PacketReq(byte division, byte req_id, ushort cmd_no, ushort inst, byte attr, byte service, byte[] data, ushort data_size)
+            : this(division, PacketHeader.HEADER_ACK_REQUEST, req_id, PacketHeader.HEADER_BLOCK_NUMBER_REQ, cmd_no, inst, attr, service, data, data_size)
         {
-            header = new PacketHeader(data_size, division,
-                PacketHeader.HEADER_ACK_REQUEST, req_id, PacketHeader.HEADER_BLOCK_NUMBER_REQ);
+        }
+
+        public PacketReq(byte division, byte ack, byte req_id, uint block_no, ushort cmd_no, ushort inst, byte attr, byte service, byte[] data, ushort data_size)
+        {
+            header = new PacketHeader(data_size, division, ack, req_id, block_no);
             this.cmd_no = cmd_no;
             this.inst = inst;
             this.attr = attr;

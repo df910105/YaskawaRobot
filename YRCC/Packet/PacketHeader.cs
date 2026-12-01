@@ -15,6 +15,8 @@ namespace YRCC.Packet
         public const byte HEADER_ACK_REQUEST = 0;
         public const byte HEADER_ACK_NOT_REQUEST = 1;
         public const uint HEADER_BLOCK_NUMBER_REQ = 0;
+        public const uint HEADER_BLOCK_NUMBER_LAST = 0x80000000;
+        public const int MAX_DATA_SIZE = 479;
         public const string HEADER_RESERVED_2 = "99999999";
         public const ushort HEADER_PADDING_U16 = 0;
         public const byte HEADER_PADDING_U8 = 0;

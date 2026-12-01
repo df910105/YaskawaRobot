@@ -33,6 +33,9 @@ jobs:
       - name: Build
         run: dotnet build YaskawaRobot.sln -c Release --no-restore
 
+      - name: Test
+        run: dotnet test YRCC.Tests/YRCC.Tests.csproj -c Release --no-build
+
       - name: Check tag matches <Version>
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash

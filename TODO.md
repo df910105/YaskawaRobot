@@ -25,12 +25,13 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [ ] `req_id` is always 0, so responses aren't matched to requests (a late packet after a timeout can be read by the next request)
 - [ ] `DisplayMessage` has no length limit check (confirm the protocol's maximum length first)
 - [ ] The `Read*` decoders don't check `data.Length`; a short response throws `ArgumentException`
-- [ ] No automated tests; only tested on YRC1000, DX200 / FS100 untested
+- [x] Automated tests added (`YRCC.Tests`, xUnit + local UDP mock server, runs in CI); still only hardware-tested on YRC1000, DX200 / FS100 untested
+- [ ] Extend tests to the remaining RCC01~RCC26 commands, short-response handling, and timeout behavior
 
 ## Features
 
-- [ ] Commands not yet enabled: `RCC07` (position error), `RCC08` (torque), `RCC17` (base position), `RCC18` (external axis), `FCC01` (file control). The README says 43/47 are done; the rest are these commented-out ones
-- [ ] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
+- [x] Commands enabled (untested on hardware): `RCC07` (position error), `RCC08` (torque), `RCC17` (base position), `RCC18` (external axis), `FCC01` (file control: `FileDelete`, `FileList`, `FileSave`, `FileLoad`)
+- [x] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
 - [ ] The 16-byte limit in `WriteStrData` is based on Big5 byte length; confirm field lengths for other `PendantEncoding` values
 
 ## Documentation

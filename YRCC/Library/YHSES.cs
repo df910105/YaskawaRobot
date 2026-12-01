@@ -237,5 +237,179 @@ namespace YRCC
             }
             return ans;
         }
+
+        private PacketAns SendAndReceiveOnConnectedSocket(byte[] packet, byte[] buffer)
+        {
+            try
+            {
+                socket.Send(packet);
+                int count = socket.Receive(buffer);
+                if (count < PacketHeader.HEADER_SIZE)
+                {
+                    IsConnectOK = false;
+                    return new PacketAns(GenerateErrorAnsPacket(ERROR_CONNECTION, 0));
+                }
+                IsConnectOK = true;
+                return new PacketAns(buffer);
+            }
+            catch (SocketException ex)
+            {
+                IsConnectOK = false;
+                return new PacketAns(GenerateErrorAnsPacket(ERROR_CONNECTION, (ushort)ex.ErrorCode));
+            }
+        }
+
+        private PacketAns ReceiveFileBlocks(byte service, byte[] requestData, out byte[] receivedData)
+        {
+            receivedData = new byte[0];
+            PacketAns ans;
+            byte[] buffer = new byte[512];
+            using (var ms = new System.IO.MemoryStream())
+            {
+                lock (SocketLock)
+                {
+                    bool to_disc = !socket.Connected;
+                    try
+                    {
+                        if (!socket.Connected)
+                        {
+                            Connect(PORT_FILE_CONTROL);
+                        }
+
+                        var req = new PacketReq(PacketHeader.HEADER_DIVISION_FILE_CONTROL, 0,
+                            0x00, 0x00, 0x00, service,
+                            requestData, (ushort)requestData.Length);
+
+                        ans = SendAndReceiveOnConnectedSocket(req.ToBytes(), buffer);
+                        if (ans.status != ERROR_SUCCESS)
+                        {
+                            return ans;
+                        }
+
+                        while (true)
+                        {
+                            if (ans.data.Length > 0)
+                            {
+                                ms.Write(ans.data, 0, ans.data.Length);
+                            }
+
+                            bool isLast = (ans.block_no & PacketHeader.HEADER_BLOCK_NUMBER_LAST) != 0;
+                            var ack = new PacketReq(
+                                PacketHeader.HEADER_DIVISION_FILE_CONTROL,
+                                PacketHeader.HEADER_ACK_NOT_REQUEST,
+                                ans.req_id,
+                                ans.block_no,
+                                0x00, 0x00, 0x00, service,
+                                new byte[0], 0);
+
+                            if (isLast)
+                            {
+                                try
+                                {
+                                    socket.Send(ack.ToBytes());
+                                }
+                                catch (SocketException ex)
+                                {
+                                    IsConnectOK = false;
+                                    return new PacketAns(GenerateErrorAnsPacket(ERROR_CONNECTION, (ushort)ex.ErrorCode));
+                                }
+                                break;
+                            }
+
+                            if (ans.added_status != 0)
+                            {
+                                break;
+                            }
+
+                            ans = SendAndReceiveOnConnectedSocket(ack.ToBytes(), buffer);
+                            if (ans.status != ERROR_SUCCESS)
+                            {
+                                return ans;
+                            }
+                        }
+
+                        receivedData = ms.ToArray();
+                    }
+                    finally
+                    {
+                        if (to_disc)
+                        {
+                            Disconnect();
+                        }
+                    }
+                }
+            }
+            return ans;
+        }
+
+        private PacketAns SendFileBlocks(byte service, byte[] requestData, byte[] fileData)
+        {
+            PacketAns ans;
+            byte[] buffer = new byte[512];
+            if (fileData == null) fileData = new byte[0];
+
+            lock (SocketLock)
+            {
+                bool to_disc = !socket.Connected;
+                try
+                {
+                    if (!socket.Connected)
+                    {
+                        Connect(PORT_FILE_CONTROL);
+                    }
+
+                    var req = new PacketReq(PacketHeader.HEADER_DIVISION_FILE_CONTROL, 0,
+                        0x00, 0x00, 0x00, service,
+                        requestData, (ushort)requestData.Length);
+
+                    ans = SendAndReceiveOnConnectedSocket(req.ToBytes(), buffer);
+                    if (ans.status != ERROR_SUCCESS)
+                    {
+                        return ans;
+                    }
+
+                    int offset = 0;
+                    uint blockIndex = 1;
+                    do
+                    {
+                        int chunkSize = Math.Min(PacketHeader.MAX_DATA_SIZE, fileData.Length - offset);
+                        bool isLast = (offset + chunkSize) >= fileData.Length;
+                        uint blockNo = isLast ? (blockIndex | PacketHeader.HEADER_BLOCK_NUMBER_LAST) : blockIndex;
+
+                        byte[] chunk = new byte[chunkSize];
+                        if (chunkSize > 0)
+                        {
+                            Buffer.BlockCopy(fileData, offset, chunk, 0, chunkSize);
+                        }
+
+                        var dataPacket = new PacketReq(
+                            PacketHeader.HEADER_DIVISION_FILE_CONTROL,
+                            PacketHeader.HEADER_ACK_NOT_REQUEST,
+                            ans.req_id,
+                            blockNo,
+                            0x00, 0x00, 0x00, service,
+                            chunk, (ushort)chunk.Length);
+
+                        ans = SendAndReceiveOnConnectedSocket(dataPacket.ToBytes(), buffer);
+                        if (ans.status != ERROR_SUCCESS)
+                        {
+                            return ans;
+                        }
+
+                        offset += chunkSize;
+                        blockIndex++;
+                    }
+                    while (offset < fileData.Length);
+                }
+                finally
+                {
+                    if (to_disc)
+                    {
+                        Disconnect();
+                    }
+                }
+            }
+            return ans;
+        }
     }
 }
