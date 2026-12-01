@@ -1,7 +1,7 @@
-# CI:PR / push main 時 build + pack;push v* tag 時另外建立 GitHub Release。
-# 發版流程:先改 YRCC/YRCC.csproj 的 <Version>,merge 後打相同版本的 tag,例如
+# CI: build + pack on PR / push to main; additionally create a GitHub Release on v* tags.
+# To release: bump <Version> in YRCC/YRCC.csproj, merge, then push a matching tag, e.g.
 #   git tag v1.0.0-beta.1 && git push origin v1.0.0-beta.1
-# tag 必須與 <Version> 一致,否則 workflow 會失敗。
+# The workflow fails if the tag does not match <Version>.
 name: CI
 
 on:
@@ -21,9 +21,9 @@ jobs:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
@@ -41,15 +41,15 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           echo "csproj Version = $version, tag = $tag"
           if [ "$version" != "$tag" ]; then
-            echo "::error::Tag v$tag 與 YRCC.csproj 的 <Version>$version</Version> 不一致"
+            echo "::error::Tag v$tag does not match <Version>$version</Version> in YRCC.csproj"
             exit 1
           fi
 
-      # 只 pack 函式庫,不 pack Example
+      # Pack the library only, not Example
       - name: Pack
         run: dotnet pack YRCC/YRCC.csproj -c Release --no-build -o artifacts
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nupkg
           path: |
@@ -62,10 +62,10 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # 建立 Release
-      packages: write   # 推 GitHub Packages(選用)
+      contents: write   # create the Release
+      packages: write   # push to GitHub Packages (optional)
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: nupkg
           path: artifacts
@@ -81,8 +81,8 @@ jobs:
             --title "$GITHUB_REF_NAME" \
             --generate-notes $prerelease
 
-      # 預設關閉。要啟用時,在 repo Settings > Secrets and variables > Actions > Variables
-      # 新增 PUSH_GITHUB_PACKAGES = true。
+      # Off by default. To enable, add the repository variable PUSH_GITHUB_PACKAGES = true
+      # under Settings > Secrets and variables > Actions > Variables.
       - name: Push to GitHub Packages
         if: vars.PUSH_GITHUB_PACKAGES == 'true'
         run: |
