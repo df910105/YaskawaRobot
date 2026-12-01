@@ -50,7 +50,7 @@ Pendant-language text (alarm names, `DisplayMessage`, S variables) uses `YHSES.P
 ## Implementation Status
 Based on the manual [178942-1CD](#ref). "Tested" means tested on a YRC1000. "Untested" means it's only covered by unit tests against a mock server.
 
-### Robot control (36/45)
+### Robot control (45/45)
 | Command | Method | Status |
 |---|---|---|
 | 0x70 | `ReadAlarmData` | Tested |
@@ -90,14 +90,17 @@ Based on the manual [178942-1CD](#ref). "Tested" means tested on a YRC1000. "Unt
 | 0x307 | `ReadPosDataPlural` / `WritePosDataPlural` | Untested |
 | 0x308 | `ReadBasePosDataPlural` / `WriteBasePosDataPlural` | Untested |
 | 0x309 | `ReadExAxisDataPlural` / `WriteExAxisDataPlural` | Untested |
+| 0x30A | `ReadAlarmDataWithSubCode` | Untested |
+| 0x30B | `ReadAlarmHistoryWithSubCode` | Untested |
+| 0x8A | `MoveCartesian` | Untested, moves the robot |
+| 0x8B | `MovePulse` | Untested, moves the robot |
+| 0x8C | `ReadStr32Data` / `WriteStr32Data` | Untested |
+| 0x30C | `ReadStr32DataPlural` / `WriteStr32DataPlural` | Untested |
+| 0x0411 | `ReadEncoderTemperature` | Untested, needs YAS4.81 or later, the unit is not documented |
+| 0x0412 | `ReadRegenerativePower` | Untested, needs YAS4.90 or later |
+| 0x0413 | `ReadConverterTemperature` | Untested, needs YAS5.20 or later, the unit is not documented |
 
 The plural methods read or write several consecutive items in one request. Each command has a maximum count from the manual (`YHSES.PLURAL_*_MAX`). The library doesn't check it. The controller returns an error code instead.
-
-Not implemented yet:
-* 0x30A, 0x30B alarm data/history with sub code strings
-* 0x8A, 0x8B move instructions
-* 0x8C, 0x30C 32-byte string variables
-* 0x0411-0x0413 encoder temperature, regenerative power, converter temperature
 
 ### File control (5/5)
 `FileDelete`, `FileLoad`, `FileSave`, `FileList`. For a batch CMOS backup, call `FileSave("/SPDRV/CMOSBK.BIN", ...)`. None of these have been tested on hardware yet.

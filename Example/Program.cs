@@ -372,6 +372,70 @@ namespace Example
                 foreach (var pos in ps) Console.WriteLine(pos);
                 ErrMsg(rt, err);
 
+                //RCC37/38 含 sub code 字串的異常資訊（目前 / 歷史）
+                SubCodeAlarmData subAlarm = new SubCodeAlarmData();
+                rt = yrc1000.ReadAlarmDataWithSubCode(1, ref subAlarm, out err);
+                Console.WriteLine(subAlarm);
+                ErrMsg(rt, err);
+                rt = yrc1000.ReadAlarmHistoryWithSubCode(1001, ref subAlarm, out err);
+                Console.WriteLine(subAlarm);
+                ErrMsg(rt, err);
+
+                //RCC41/42 32 byte S 變數（單筆 / 多筆）
+                string s32 = string.Empty;
+                rt = yrc1000.WriteStr32Data(0, "32 byte string 中文", out err);
+                ErrMsg(rt, err);
+                rt = yrc1000.ReadStr32Data(0, ref s32, out err);
+                Console.WriteLine(s32);
+                ErrMsg(rt, err);
+                string[] s32s;
+                rt = yrc1000.ReadStr32DataPlural(0, 2, out s32s, out err);
+                Console.WriteLine(string.Join(", ", s32s));
+                ErrMsg(rt, err);
+
+                //RCC43 編碼器溫度（YAS4.81 以後，原始值，單位未定義）
+                Axis encoderTemp = new Axis();
+                rt = yrc1000.ReadEncoderTemperature(1, ref encoderTemp, out err);
+                Console.WriteLine(encoderTemp);
+                ErrMsg(rt, err);
+
+                //RCC44 再生電力量（YAS4.90 以後）
+                RegenerativePower regen = new RegenerativePower();
+                rt = yrc1000.ReadRegenerativePower(ref regen, out err);
+                Console.WriteLine(regen);
+                ErrMsg(rt, err);
+
+                //RCC45 變頻器溫度（YAS5.20 以後，原始值，單位未定義）
+                int converterTemp = 0;
+                rt = yrc1000.ReadConverterTemperature(1, ref converterTemp, out err);
+                Console.WriteLine(converterTemp);
+                ErrMsg(rt, err);
+
+                //RCC39/40 移動指令：機器人會實際移動！
+                //請先確認工作範圍淨空、以低速測試，並準備好緊急停止。需伺服 ON 且為遠端模式。
+                //RCC40 脈波移動：R1 以 1% 速度關節移動到各軸 0 pulse（請依實際情況修改目標位置）
+                var pulseMove = new MovePulseData
+                {
+                    RobotGroup = 1,
+                    SpeedType = 0,  //0: %（關節）
+                    Speed = 100,    //0.01% 單位 → 1%
+                    RobotAxes = new Axis()
+                };
+                rt = yrc1000.MovePulse(MOVE_OPERATION.LinkAbsolute, pulseMove, out err);
+                ErrMsg(rt, err);
+
+                //RCC39 直角座標移動：R1 沿基座座標 X 方向直線增量移動 10 mm，速度 10 mm/s
+                var cartesianMove = new MoveCartesianData
+                {
+                    RobotGroup = 1,
+                    SpeedType = 1,   //1: V（直角）
+                    Speed = 100,     //0.1 mm/s 單位 → 10 mm/s
+                    Coordinate = 16, //16: 基座座標
+                    X = 10000        //μm → 10 mm
+                };
+                rt = yrc1000.MoveCartesian(MOVE_OPERATION.StraightIncrement, cartesianMove, out err);
+                ErrMsg(rt, err);
+
                 //FCC01 檔案控制：列出 → 下載 → 上傳 → 刪除
                 //注意：FileLoad 會覆寫、FileDelete 會刪除控制器上的檔案，請使用測試用的 JOB 名稱。
                 string[] jobs;
