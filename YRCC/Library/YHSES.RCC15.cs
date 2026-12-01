@@ -38,11 +38,8 @@ namespace YRCC
         /// <returns></returns>
         public int WriteStrData(ushort number, string data, out ushort err_code)
         {
+            //超過 16 bytes 時由控制器回傳錯誤碼
             var bytes = PendantEncoding.GetBytes(data);
-            if (bytes.Length > 16)
-            {
-                throw new ArgumentException("data must be at most 16 bytes in the pendant encoding.", nameof(data));
-            }
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
                 0x7E, number, 1, 0x10,
                 bytes, (ushort)bytes.Length);
