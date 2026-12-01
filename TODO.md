@@ -69,4 +69,4 @@ Implemented and unit-tested against the mock server, but not yet tested on a rea
 
 ## Documentation
 
-- [ ] Update `CLAUDE.md`: `YHSES` implements `IDisposable`; package release process (bump `<Version>` → merge → push a matching `v*` tag)
+- [x] Update `CLAUDE.md`: `YHSES` implements `IDisposable`; package release process (bump `<Version>` → merge → push a matching `v*` tag); validation principle; test project and mock server notes
