@@ -11,7 +11,8 @@
 - [ ] 申請 nuget.org 帳號與 API key(不要放進 repo)
 - [ ] 以 `1.0.0-beta.1` 發佈試水:`dotnet nuget push <nupkg> -k <key> -s https://api.nuget.org/v3/index.json`
 - [ ] README 補上 NuGet 安裝說明,並修正範例(`rt`、`err` 未宣告,無法直接複製)
-- [ ] 加 GitHub Actions:build + pack,tag 時自動發佈(只 pack `YRCC/YRCC.csproj`,不要 pack `Example`)
+- [x] 加 GitHub Actions:build + pack,`v*` tag 時建立 GitHub Release(`.github/workflows/ci.yml`,只 pack `YRCC/YRCC.csproj`)
+- [ ] workflow 加上 nuget.org 發佈步驟(API key 放 repo secret)
 - [ ] 確認 hsinkoyu/fs100 的授權允許參考使用,並在套件說明中標明
 
 ## 發佈 1.0.0 之前的 API 問題
