@@ -359,17 +359,42 @@ namespace YRCC.Tests
         }
 
         [Fact]
-        public void WriteStringData_RejectsValuesOver16PendantBytes()
+        public void WriteStringData_LeavesOver16BytesToTheController()
         {
+            byte[] sentPayload = null;
             using var server = new MockHsesServer(req =>
-                MockHsesServer.BuildAnswer(0x01, req.RequestId, 0x80000000, req.Service));
+            {
+                sentPayload = req.Payload;
+                return MockHsesServer.BuildAnswer(0x01, req.RequestId, 0x80000000, req.Service, status: 0x1F, addedStatus: 0xB004);
+            });
             using var client = new YHSES("127.0.0.1", 1000, Encoding.GetEncoding(950))
             {
                 PORT_ROBOT_CONTROL = server.Port
             };
 
-            Assert.Throws<ArgumentException>(() =>
-                client.WriteStrData(1, new string('\u4E2D', 9), out _));
+            int status = client.WriteStrData(1, new string('\u4E2D', 9), out ushort err);
+
+            Assert.Equal(0x1F, status);
+            Assert.Equal((ushort)0xB004, err);
+            Assert.Equal(18, sentPayload.Length);
+        }
+
+        [Fact]
+        public void WriteStringData_OverPacketDataLimitIsLeftToTheController()
+        {
+            int payloadLength = -1;
+            using var server = new MockHsesServer(req =>
+            {
+                payloadLength = req.Payload.Length;
+                return MockHsesServer.BuildAnswer(0x01, req.RequestId, 0x80000000, req.Service, status: 0x1F, addedStatus: 0xE49F);
+            });
+            using var client = new YHSES("127.0.0.1", 1000) { PORT_ROBOT_CONTROL = server.Port };
+
+            int status = client.WriteStrData(1, new string('A', PacketHeader.MAX_DATA_SIZE + 1), out ushort err);
+
+            Assert.Equal(0x1F, status);
+            Assert.Equal((ushort)0xE49F, err);
+            Assert.Equal(PacketHeader.MAX_DATA_SIZE + 1, payloadLength);
         }
 
         [Fact]

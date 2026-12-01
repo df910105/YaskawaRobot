@@ -335,6 +335,43 @@ namespace Example
                 rt = yrc1000.HLockSwitch(SWITCH.OFF, out err);
                 ErrMsg(rt, err);
 
+                //RCC27~36 多筆讀寫：筆數上限見 YHSES.PLURAL_xxx_MAX，超過時由控制器回傳錯誤碼
+                //RCC27 I/O：從 2701（網路輸入）開始讀 2 筆，I/O 與 B 變數的筆數須為 2 的倍數
+                byte[] ios;
+                rt = yrc1000.ReadIODataPlural(2701, 2, out ios, out err);
+                Console.WriteLine(string.Join(", ", ios));
+                ErrMsg(rt, err);
+
+                //RCC29 B 變數：寫入 B000~B003 後讀回
+                rt = yrc1000.WriteByteDataPlural(0, new byte[] { 1, 2, 3, 4 }, out err);
+                ErrMsg(rt, err);
+                byte[] bs;
+                rt = yrc1000.ReadByteDataPlural(0, 4, out bs, out err);
+                Console.WriteLine(string.Join(", ", bs));
+                ErrMsg(rt, err);
+
+                //RCC31 D 變數：寫入 D000~D002 後讀回（暫存器、I、R 用法相同）
+                rt = yrc1000.WriteDIntDataPlural(0, new[] { -1, 0, 1 }, out err);
+                ErrMsg(rt, err);
+                int[] ds;
+                rt = yrc1000.ReadDIntDataPlural(0, 3, out ds, out err);
+                Console.WriteLine(string.Join(", ", ds));
+                ErrMsg(rt, err);
+
+                //RCC33 S 變數：每筆最多 16 bytes（PendantEncoding）
+                rt = yrc1000.WriteStrDataPlural(0, new[] { "ABC", "中文" }, out err);
+                ErrMsg(rt, err);
+                string[] ss;
+                rt = yrc1000.ReadStrDataPlural(0, 2, out ss, out err);
+                Console.WriteLine(string.Join(", ", ss));
+                ErrMsg(rt, err);
+
+                //RCC34 P 變數：讀 P000~P002（BP、EX 用法相同）
+                Posistion[] ps;
+                rt = yrc1000.ReadPosDataPlural(0, 3, out ps, out err);
+                foreach (var pos in ps) Console.WriteLine(pos);
+                ErrMsg(rt, err);
+
                 //FCC01 檔案控制：列出 → 下載 → 上傳 → 刪除
                 //注意：FileLoad 會覆寫、FileDelete 會刪除控制器上的檔案，請使用測試用的 JOB 名稱。
                 string[] jobs;
