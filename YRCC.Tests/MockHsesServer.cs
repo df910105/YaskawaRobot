@@ -6,7 +6,6 @@ using System.Net.Sockets;
 using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace YRCC.Tests
 {
@@ -40,8 +39,8 @@ namespace YRCC.Tests
     internal sealed class MockHsesServer : IDisposable
     {
         private readonly UdpClient _udp;
-        private readonly CancellationTokenSource _cts = new CancellationTokenSource();
-        private readonly Task _loopTask;
+        private readonly Thread _loopThread;
+        private volatile bool _stopping;
         private Exception _handlerException;
 
         public int Port { get; }
@@ -51,17 +50,27 @@ namespace YRCC.Tests
         {
             _udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
             Port = ((IPEndPoint)_udp.Client.LocalEndPoint).Port;
-            _loopTask = Task.Run(() => RunAsync(handler, _cts.Token));
+
+            // Use a dedicated thread with blocking receives instead of the thread pool.
+            // Tests block thread pool threads while waiting for replies, so an async loop
+            // could be starved on small CI runners and make the client time out.
+            _loopThread = new Thread(() => Run(handler))
+            {
+                IsBackground = true,
+                Name = "MockHsesServer"
+            };
+            _loopThread.Start();
         }
 
-        private async Task RunAsync(Func<ReceivedHsesPacket, byte[]> handler, CancellationToken ct)
+        private void Run(Func<ReceivedHsesPacket, byte[]> handler)
         {
-            while (!ct.IsCancellationRequested)
+            while (!_stopping)
             {
                 try
                 {
-                    var result = await _udp.ReceiveAsync(ct);
-                    var pkt = new ReceivedHsesPacket(result.Buffer);
+                    var remote = new IPEndPoint(IPAddress.Any, 0);
+                    byte[] buffer = _udp.Receive(ref remote);
+                    var pkt = new ReceivedHsesPacket(buffer);
                     ReceivedPackets.Enqueue(pkt);
 
                     byte[] reply;
@@ -79,12 +88,8 @@ namespace YRCC.Tests
 
                     if (reply != null)
                     {
-                        await _udp.SendAsync(reply, reply.Length, result.RemoteEndPoint);
+                        _udp.Send(reply, reply.Length, remote);
                     }
-                }
-                catch (OperationCanceledException)
-                {
-                    break;
                 }
                 catch (ObjectDisposedException)
                 {
@@ -92,7 +97,9 @@ namespace YRCC.Tests
                 }
                 catch (SocketException)
                 {
-                    if (ct.IsCancellationRequested) break;
+                    // Closing the socket during Dispose unblocks Receive with a SocketException.
+                    // On Windows, an ICMP "port unreachable" from a closed client also surfaces here; keep serving.
+                    if (_stopping) break;
                 }
             }
         }
@@ -124,18 +131,10 @@ namespace YRCC.Tests
 
         public void Dispose()
         {
-            _cts.Cancel();
+            _stopping = true;
             _udp.Close();
             _udp.Dispose();
-            try
-            {
-                _loopTask.Wait(TimeSpan.FromSeconds(1));
-            }
-            catch
-            {
-                // Ignore task cancellation/shutdown exceptions
-            }
-            _cts.Dispose();
+            _loopThread.Join(TimeSpan.FromSeconds(1));
 
             Exception handlerException = Volatile.Read(ref _handlerException);
             if (handlerException != null)

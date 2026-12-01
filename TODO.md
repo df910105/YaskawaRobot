@@ -23,6 +23,7 @@ New public API, so bump the minor version. Release steps: bump `<Version>` in `Y
 
 - [ ] Bump `<Version>` to `1.1.0`
 - [ ] Release notes: plural read/write methods for 0x300-0x309 (`Read*Plural` / `Write*Plural`, `PLURAL_*_MAX` constants)
+- [ ] Release notes: remaining robot control commands (0x30A/0x30B sub code alarms, 0x8A/0x8B move instructions, 0x8C/0x30C 32-byte strings, 0x0411-0x0413 encoder temperature, regenerative power, converter temperature). All 45 robot control commands are now implemented
 - [ ] Release notes, behavior change: `WriteStrData` no longer throws `ArgumentException` for values over 16 bytes. It sends the request and returns the controller's error code
 
 ## API issues for the next major version (2.0.0)
@@ -59,6 +60,12 @@ Implemented and unit-tested against the mock server, but not yet tested on a rea
 - [ ] `FileDelete`
 - [ ] Plural read/write (0x300-0x309): `ReadIODataPlural`, `ReadRegDataPlural`, `ReadByteDataPlural`, `ReadIntDataPlural`, `ReadDIntDataPlural`, `ReadRealDataPlural`, `ReadStrDataPlural`, `ReadPosDataPlural`, `ReadBasePosDataPlural`, `ReadExAxisDataPlural` and the matching `Write*Plural` methods. Record the error codes returned for counts over `PLURAL_*_MAX` (reads) and for odd I/O / B counts
 - [ ] Plural writes that cross a writable boundary (e.g. registers from 550 with 20 values, past the writable 0-559; I/O from 2950 with 10 values, past 2956): check whether the controller rejects the whole request or writes the valid part before returning an error
+- [ ] `ReadAlarmDataWithSubCode` / `ReadAlarmHistoryWithSubCode` (0x30A / 0x30B): check the sub code strings with an alarm that has a sub code (e.g. a servo alarm)
+- [ ] `MovePulse` / `MoveCartesian` (0x8B / 0x8A): **moves the robot**. Test at low speed with a clear work area, in remote mode with servo on. Check units (μm, 0.0001 degree, speed units) and `StraightIncrement`
+- [ ] `ReadStr32Data` / `WriteStr32Data` / `ReadStr32DataPlural` / `WriteStr32DataPlural` (0x8C / 0x30C)
+- [ ] `ReadEncoderTemperature` (0x0411, YAS4.81+): the manual doesn't define the unit
+- [ ] `ReadRegenerativePower` (0x0412, YAS4.90+)
+- [ ] `ReadConverterTemperature` (0x0413, YAS5.20+): the manual doesn't define the unit
 
 ## Documentation
 
