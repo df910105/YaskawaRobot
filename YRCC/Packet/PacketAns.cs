@@ -8,6 +8,8 @@ namespace YRCC.Packet
     class PacketAns
     {
         readonly PacketHeader header;
+        public byte req_id => header.req_id;
+        public uint block_no => header.block_no;
         public readonly byte service;
         public readonly byte status;
         public readonly byte added_status_size;

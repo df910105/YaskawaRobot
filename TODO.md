@@ -29,8 +29,8 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 
 ## Features
 
-- [ ] Commands not yet enabled: `RCC07` (position error), `RCC08` (torque), `RCC17` (base position), `RCC18` (external axis), `FCC01` (file control). The README says 43/47 are done; the rest are these commented-out ones
-- [ ] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
+- [x] Commands enabled (untested on hardware): `RCC07` (position error), `RCC08` (torque), `RCC17` (base position), `RCC18` (external axis), `FCC01` (file control: `FileDelete`, `FileList`, `FileSave`, `FileLoad`)
+- [x] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
 - [ ] The 16-byte limit in `WriteStrData` is based on Big5 byte length; confirm field lengths for other `PendantEncoding` values
 
 ## Documentation
