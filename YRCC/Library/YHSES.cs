@@ -108,40 +108,26 @@ namespace YRCC
         /// </param>
         public YHSES(string ip, int timeout = 800, Encoding pendantEncoding = null)
         {
-            try
-            {
-                IP = ip;
-                TimeOut = timeout;
-                socket.ReceiveTimeout = TimeOut;
-                socket.SendTimeout = TimeOut;
-                PendantEncoding = pendantEncoding ?? Encoding.GetEncoding("big5");
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            IP = ip;
+            TimeOut = timeout;
+            socket.ReceiveTimeout = TimeOut;
+            socket.SendTimeout = TimeOut;
+            PendantEncoding = pendantEncoding ?? Encoding.GetEncoding("big5");
         }
 
         private void Connect(int port)
         {
-            try
+            if (!socket.Connected)
             {
-                if (!socket.Connected)
+                socket.Dispose();
+                socket = new Socket(SocketType.Dgram, ProtocolType.Udp)
                 {
-                    socket.Dispose();
-                    socket = new Socket(SocketType.Dgram, ProtocolType.Udp)
-                    {
-                        ReceiveTimeout = TimeOut,
-                        SendTimeout = TimeOut
-                    };
-                }
-                endPoint = new IPEndPoint(IPAddress.Parse(IP), port);
-                socket.Connect(endPoint);
+                    ReceiveTimeout = TimeOut,
+                    SendTimeout = TimeOut
+                };
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            endPoint = new IPEndPoint(IPAddress.Parse(IP), port);
+            socket.Connect(endPoint);
         }
 
         /// <summary>
@@ -157,17 +143,10 @@ namespace YRCC
 
         private void Disconnect()
         {
-            try
+            if (socket != null)
             {
-                if (socket != null)
-                {
-                    socket.Close();
-                    socket.Dispose();
-                }
-            }
-            catch (Exception)
-            {
-                throw;
+                socket.Close();
+                socket.Dispose();
             }
         }
 
