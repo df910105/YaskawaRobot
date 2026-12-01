@@ -2,6 +2,25 @@
 Yaskawa High Speed Ethernet Server for .NET
 
 
+## Usage
+```C#
+using System;
+using YRCC;
+
+class Program
+{
+    static void Main()
+    {
+        using (var yrc1000 = new YHSES("192.168.255.1"))
+        {
+            var systemInfo = new SystemInfo();
+            int rt = yrc1000.ReadSystemInfoData(11, ref systemInfo, out ushort err);
+            Console.WriteLine(rt == 0 ? systemInfo.ToString() : $"Error: {rt}, {err:X4}");
+        }
+    }
+}
+```
+
 ## Controller Support
 | Controller   | Status |
 |--------------|--------|
@@ -71,23 +90,6 @@ Not implemented yet:
 
 ### File control (5/5)
 `FileDelete`, `FileLoad`, `FileSave`, `FileList`. For a batch CMOS backup, call `FileSave("/SPDRV/CMOSBK.BIN", ...)`. None of these have been tested on hardware yet.
-
-## Usage
-```C#
-using YRCC;
-
-class Program
-{
-    static void Main()
-    {
-        YHSES yrc1000 = new YHSES("192.168.255.1");
-        
-        SystemInfo systemInfo = new SystemInfo();
-        rt = yrc1000.ReadSystemInfoData(11, ref systemInfo, out err);
-        Console.WriteLine(systemInfo);
-    }
-}
-```
 
 ## Ref
 * https://github.com/hsinkoyu/fs100

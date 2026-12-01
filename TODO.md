@@ -10,7 +10,8 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [x] Verify `dotnet pack -c Release` output locally (net472 + netstandard2.0, with the CodePages dependency)
 - [ ] Create a nuget.org account and API key (never commit it to the repo)
 - [ ] Publish `1.0.1`: `dotnet nuget push <nupkg> -k <key> -s https://api.nuget.org/v3/index.json`
-- [ ] Add NuGet install instructions to the README and fix the sample code (`rt` and `err` are undeclared, so it can't be copied as-is)
+- [ ] Add NuGet install instructions to the README
+- [x] Fix the README sample code (`rt` and `err` were undeclared, so it couldn't be copied as-is)
 - [x] GitHub Actions: build + pack, create a GitHub Release on `v*` tags (`.github/workflows/ci.yml`, packs `YRCC/YRCC.csproj` only)
 - [x] Publish GitHub Release `v1.0.1` (with nupkg / snupkg); the old `v1.0.0.0` release is annotated as a legacy DLL zip
 - [ ] Add a nuget.org publish step to the workflow (API key as a repo secret)
