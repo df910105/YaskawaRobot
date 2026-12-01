@@ -1,0 +1,92 @@
+# CI:PR / push main 時 build + pack;push v* tag 時另外建立 GitHub Release。
+# 發版流程:先改 YRCC/YRCC.csproj 的 <Version>,merge 後打相同版本的 tag,例如
+#   git tag v1.0.0-beta.1 && git push origin v1.0.0-beta.1
+# tag 必須與 <Version> 一致,否則 workflow 會失敗。
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore YaskawaRobot.sln
+
+      - name: Build
+        run: dotnet build YaskawaRobot.sln -c Release --no-restore
+
+      - name: Check tag matches <Version>
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version=$(dotnet msbuild YRCC/YRCC.csproj -getProperty:Version)
+          tag="${GITHUB_REF_NAME#v}"
+          echo "csproj Version = $version, tag = $tag"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::Tag v$tag 與 YRCC.csproj 的 <Version>$version</Version> 不一致"
+            exit 1
+          fi
+
+      # 只 pack 函式庫,不 pack Example
+      - name: Pack
+        run: dotnet pack YRCC/YRCC.csproj -c Release --no-build -o artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # 建立 Release
+      packages: write   # 推 GitHub Packages(選用)
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nupkg
+          path: artifacts
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" artifacts/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes $prerelease
+
+      # 預設關閉。要啟用時,在 repo Settings > Secrets and variables > Actions > Variables
+      # 新增 PUSH_GITHUB_PACKAGES = true。
+      - name: Push to GitHub Packages
+        if: vars.PUSH_GITHUB_PACKAGES == 'true'
+        run: |
+          dotnet nuget push "artifacts/*.nupkg" \
+            --source "https://nuget.pkg.github.com/${GITHUB_REPOSITORY_OWNER}/index.json" \
+            --api-key "${{ github.token }}" \
+            --skip-duplicate
