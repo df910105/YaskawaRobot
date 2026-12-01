@@ -14,20 +14,13 @@ namespace YRCC
         /// <returns>狀態碼（0 表示成功）</returns>
         public int FileDelete(string fileName, out ushort err_code)
         {
-            try
-            {
-                byte[] bytes = utf_8.GetBytes(fileName ?? string.Empty);
-                var req = new PacketReq(PacketHeader.HEADER_DIVISION_FILE_CONTROL, 0,
-                    0x00, 0x00, 0x00, 0x09,
-                    bytes, (ushort)bytes.Length);
-                var ans = Transmit(req.ToBytes(), PORT_FILE_CONTROL);
-                err_code = ans.added_status;
-                return ans.status;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            byte[] bytes = utf_8.GetBytes(fileName ?? string.Empty);
+            var req = new PacketReq(PacketHeader.HEADER_DIVISION_FILE_CONTROL, 0,
+                0x00, 0x00, 0x00, 0x09,
+                bytes, (ushort)bytes.Length);
+            var ans = Transmit(req.ToBytes(), PORT_FILE_CONTROL);
+            err_code = ans.added_status;
+            return ans.status;
         }
 
         /// <summary>
@@ -39,23 +32,16 @@ namespace YRCC
         /// <returns>狀態碼（0 表示成功）</returns>
         public int FileList(string pattern, out string[] fileList, out ushort err_code)
         {
-            try
+            fileList = new string[0];
+            byte[] requestData = utf_8.GetBytes(pattern ?? string.Empty);
+            var ans = ReceiveFileBlocks(0x32, requestData, out byte[] received);
+            err_code = ans.added_status;
+            if (ans.status == ERROR_SUCCESS && received.Length > 0)
             {
-                fileList = new string[0];
-                byte[] requestData = utf_8.GetBytes(pattern ?? string.Empty);
-                var ans = ReceiveFileBlocks(0x32, requestData, out byte[] received);
-                err_code = ans.added_status;
-                if (ans.status == ERROR_SUCCESS && received.Length > 0)
-                {
-                    string raw = utf_8.GetString(received);
-                    fileList = raw.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
-                }
-                return ans.status;
+                string raw = utf_8.GetString(received);
+                fileList = raw.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return ans.status;
         }
 
         /// <summary>
@@ -67,17 +53,10 @@ namespace YRCC
         /// <returns>狀態碼（0 表示成功）</returns>
         public int FileSave(string fileName, out byte[] data, out ushort err_code)
         {
-            try
-            {
-                byte[] requestData = utf_8.GetBytes(fileName ?? string.Empty);
-                var ans = ReceiveFileBlocks(0x16, requestData, out data);
-                err_code = ans.added_status;
-                return ans.status;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            byte[] requestData = utf_8.GetBytes(fileName ?? string.Empty);
+            var ans = ReceiveFileBlocks(0x16, requestData, out data);
+            err_code = ans.added_status;
+            return ans.status;
         }
 
         /// <summary>
@@ -106,17 +85,10 @@ namespace YRCC
         /// <returns>狀態碼（0 表示成功）</returns>
         public int FileLoad(string fileName, byte[] data, out ushort err_code)
         {
-            try
-            {
-                byte[] requestData = utf_8.GetBytes(fileName ?? string.Empty);
-                var ans = SendFileBlocks(0x15, requestData, data);
-                err_code = ans.added_status;
-                return ans.status;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            byte[] requestData = utf_8.GetBytes(fileName ?? string.Empty);
+            var ans = SendFileBlocks(0x15, requestData, data);
+            err_code = ans.added_status;
+            return ans.status;
         }
 
         /// <summary>

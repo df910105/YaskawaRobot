@@ -17,24 +17,16 @@ namespace YRCC
         /// <returns></returns>
         public int ReadStrData(ushort number, ref string data, out ushort err_code)
         {
-            try
+            var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
+                0x7E, number, 1, 0x0E,
+                new byte[0], 0);
+            var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
+            err_code = ans.added_status;
+            if (ans.status == ERROR_SUCCESS)
             {
-                var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
-                    0x7E, number, 1, 0x0E,
-                    new byte[0], 0);
-                var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
-                err_code = ans.added_status;
-                if (ans.status == ERROR_SUCCESS)
-                {
-                    data = PendantEncoding.GetString(ans.data.Skip(0).Take(16).ToArray()).TrimEnd('\0');
-                }
-                return ans.status;
+                data = PendantEncoding.GetString(ans.data.Skip(0).Take(16).ToArray()).TrimEnd('\0');
             }
-            catch (Exception)
-            {
-
-                throw;
-            }
+            return ans.status;
         }
 
         /// <summary>
@@ -46,25 +38,17 @@ namespace YRCC
         /// <returns></returns>
         public int WriteStrData(ushort number, string data, out ushort err_code)
         {
-            try
+            var bytes = PendantEncoding.GetBytes(data);
+            if (bytes.Length > 16)
             {
-                var bytes = PendantEncoding.GetBytes(data);
-                if (bytes.Length > 16)
-                {
-                    throw new ArgumentException("data must be at most 16 bytes in the pendant encoding.", nameof(data));
-                }
-                var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
-                    0x7E, number, 1, 0x10,
-                    bytes, (ushort)bytes.Length);
-                var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
-                err_code = ans.added_status;
-                return ans.status;
+                throw new ArgumentException("data must be at most 16 bytes in the pendant encoding.", nameof(data));
             }
-            catch (Exception)
-            {
-
-                throw;
-            }
+            var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
+                0x7E, number, 1, 0x10,
+                bytes, (ushort)bytes.Length);
+            var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
+            err_code = ans.added_status;
+            return ans.status;
         }
     }
 }

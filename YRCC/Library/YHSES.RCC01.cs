@@ -17,24 +17,16 @@ namespace YRCC
         /// <returns></returns>
         public int ReadAlarmData(ushort last_number, ref AlarmData alarm, out ushort err_code)
         {
-            try
+            var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
+                0x70, last_number, 0, 0x01,
+                new byte[0], 0);
+            var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
+            err_code = ans.added_status;
+            if (ans.status == ERROR_SUCCESS)
             {
-                var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
-                    0x70, last_number, 0, 0x01,
-                    new byte[0], 0);
-                var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
-                err_code = ans.added_status;
-                if (ans.status == ERROR_SUCCESS)
-                {
-                    AlarmDataDecode(alarm, ans.data);
-                }
-                return ans.status;
+                AlarmDataDecode(alarm, ans.data);
             }
-            catch (Exception)
-            {
-
-                throw;
-            }
+            return ans.status;
         }
 
         private void AlarmDataDecode(AlarmData alarm, byte[] packetData)

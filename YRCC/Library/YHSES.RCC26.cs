@@ -17,26 +17,18 @@ namespace YRCC
         /// <returns></returns>
         public int ReadSystemInfoData(ushort number, ref SystemInfo info, out ushort err_code)
         {
-            try
+            var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
+                0x89, number, 0, 0x01,
+                new byte[0], 0);
+            var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
+            err_code = ans.added_status;
+            if (ans.status == ERROR_SUCCESS)
             {
-                var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
-                    0x89, number, 0, 0x01,
-                    new byte[0], 0);
-                var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
-                err_code = ans.added_status;
-                if (ans.status == ERROR_SUCCESS)
-                {
-                    info.SysSoftwareVer = ascii.GetString(ans.data.Skip(0).Take(24).ToArray()).TrimEnd('\0');
-                    info.ModelName_App = ascii.GetString(ans.data.Skip(24).Take(16).ToArray()).TrimEnd('\0');
-                    info.ParameterVer = ascii.GetString(ans.data.Skip(40).Take(8).ToArray()).TrimEnd('\0');
-                }
-                return ans.status;
+                info.SysSoftwareVer = ascii.GetString(ans.data.Skip(0).Take(24).ToArray()).TrimEnd('\0');
+                info.ModelName_App = ascii.GetString(ans.data.Skip(24).Take(16).ToArray()).TrimEnd('\0');
+                info.ParameterVer = ascii.GetString(ans.data.Skip(40).Take(8).ToArray()).TrimEnd('\0');
             }
-            catch (Exception)
-            {
-
-                throw;
-            }
+            return ans.status;
         }
     }
 

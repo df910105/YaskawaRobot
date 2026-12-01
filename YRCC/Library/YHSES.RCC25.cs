@@ -17,41 +17,33 @@ namespace YRCC
         /// <returns></returns>
         public int ReadTimeData(ushort number, ref Time time, out ushort err_code)
         {
-            try
+            var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
+                0x88, number, 0, 0x01,
+                new byte[0], 0);
+            var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
+            err_code = ans.added_status;
+            if (ans.status == ERROR_SUCCESS)
             {
-                var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
-                    0x88, number, 0, 0x01,
-                    new byte[0], 0);
-                var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
-                err_code = ans.added_status;
-                if (ans.status == ERROR_SUCCESS)
+                string dateString = ascii.GetString(ans.data.Skip(0).Take(16).ToArray());
+                if (DateTime.TryParseExact(dateString, DATE_PATTERN, null,
+                    System.Globalization.DateTimeStyles.None, out DateTime start))
                 {
-                    string dateString = ascii.GetString(ans.data.Skip(0).Take(16).ToArray());
-                    if (DateTime.TryParseExact(dateString, DATE_PATTERN, null,
-                        System.Globalization.DateTimeStyles.None, out DateTime start))
-                    {
-                        time.DateStart = start;
-                    }
-
-                    //PATTERN：%h:mm'ss
-                    string timeString = ascii.GetString(ans.data.Skip(16).Take(12).ToArray()).TrimEnd('\0');
-                    string[] temp0 = timeString.Split(':'); 
-                    string[] temp1 = temp0.Last().Split('\'');
-                    if (temp0.Length == 2 && temp1.Length == 2 &&
-                        int.TryParse(temp0[0], out int hh) &&
-                        int.TryParse(temp1[0], out int mm) &&
-                        int.TryParse(temp1[1], out int ss))
-                    {
-                        time.TimeElapsed = new TimeSpan(hh, mm, ss);
-                    }
+                    time.DateStart = start;
                 }
-                return ans.status;
-            }
-            catch (Exception)
-            {
 
-                throw;
+                //PATTERN：%h:mm'ss
+                string timeString = ascii.GetString(ans.data.Skip(16).Take(12).ToArray()).TrimEnd('\0');
+                string[] temp0 = timeString.Split(':'); 
+                string[] temp1 = temp0.Last().Split('\'');
+                if (temp0.Length == 2 && temp1.Length == 2 &&
+                    int.TryParse(temp0[0], out int hh) &&
+                    int.TryParse(temp1[0], out int mm) &&
+                    int.TryParse(temp1[1], out int ss))
+                {
+                    time.TimeElapsed = new TimeSpan(hh, mm, ss);
+                }
             }
+            return ans.status;
         }
     }
 
