@@ -8,6 +8,10 @@ namespace YRCC
         /// <summary>
         /// [RCC07] 讀取位置偏差資料 (0x76)
         /// </summary>
+        /// <remarks>
+        /// 軸順序依「軸構成資訊讀取」(RCC05) 的順序排列；不存在的軸不留空位，後面的軸會往前補
+        /// （手冊 178942-1CD 3.3.3.7），因此 Axis_n 代表「第 n 個存在的軸」，多出來的欄位為 0。
+        /// </remarks>
         /// <param name="robot_number">控制群組編號（1~8: R1~R8 機器人軸, 11~18: B1~B8 基底軸, 21~44: S1~S24 站台軸）</param>
         /// <param name="data">各軸位置偏差資料（單位：pulse）</param>
         /// <param name="err_code">附加錯誤碼</param>
