@@ -4,12 +4,12 @@
 
 ## NuGet 發佈
 
-套件名稱 `YaskawaRobot.YHSES`(assembly 仍為 `YRCC`),目前版本 `1.0.0-beta.1`。
+套件名稱 `YaskawaRobot.YHSES`(assembly 仍為 `YRCC`),目前版本 `1.0.1`。
 
 - [x] 套件中繼資料、單一版本來源(`Version`)、XML 文件、snupkg、SourceLink(`chore/nuget-packaging`)
 - [x] 本機 `dotnet pack -c Release` 驗證內容(net472 + netstandard2.0,含 CodePages 相依)
 - [ ] 申請 nuget.org 帳號與 API key(不要放進 repo)
-- [ ] 以 `1.0.0-beta.1` 發佈試水:`dotnet nuget push <nupkg> -k <key> -s https://api.nuget.org/v3/index.json`
+- [ ] 以 `1.0.1` 發佈:`dotnet nuget push <nupkg> -k <key> -s https://api.nuget.org/v3/index.json`
 - [ ] README 補上 NuGet 安裝說明,並修正範例(`rt`、`err` 未宣告,無法直接複製)
 - [x] 加 GitHub Actions:build + pack,`v*` tag 時建立 GitHub Release(`.github/workflows/ci.yml`,只 pack `YRCC/YRCC.csproj`)
 - [ ] workflow 加上 nuget.org 發佈步驟(API key 放 repo secret)

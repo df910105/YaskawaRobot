@@ -11,7 +11,7 @@
   <!-- Assembly / package identity. Version is the single source of truth. -->
   <PropertyGroup>
     <PackageId>YaskawaRobot.YHSES</PackageId>
-    <Version>1.0.0-beta.1</Version>
+    <Version>1.0.1</Version>
     <Authors>Yu-Cian Wu</Authors>
     <Company>Yu-Cian Wu</Company>
     <Product>YHSES</Product>
