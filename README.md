@@ -50,7 +50,7 @@ Pendant-language text (alarm names, `DisplayMessage`, S variables) uses `YHSES.P
 ## Implementation Status
 Based on the manual [178942-1CD](#ref). "Tested" means tested on a YRC1000. "Untested" means it's only covered by unit tests against a mock server.
 
-### Robot control (26/45)
+### Robot control (36/45)
 | Command | Method | Status |
 |---|---|---|
 | 0x70 | `ReadAlarmData` | Tested |
@@ -80,9 +80,20 @@ Based on the manual [178942-1CD](#ref). "Tested" means tested on a YRC1000. "Unt
 | 0x87 | `SelectJob` | Tested |
 | 0x88 | `ReadTimeData` | Tested |
 | 0x89 | `ReadSystemInfoData` | Tested |
+| 0x300 | `ReadIODataPlural` / `WriteIODataPlural` | Untested |
+| 0x301 | `ReadRegDataPlural` / `WriteRegDataPlural` | Untested |
+| 0x302 | `ReadByteDataPlural` / `WriteByteDataPlural` | Untested |
+| 0x303 | `ReadIntDataPlural` / `WriteIntDataPlural` | Untested |
+| 0x304 | `ReadDIntDataPlural` / `WriteDIntDataPlural` | Untested |
+| 0x305 | `ReadRealDataPlural` / `WriteRealDataPlural` | Untested |
+| 0x306 | `ReadStrDataPlural` / `WriteStrDataPlural` | Untested |
+| 0x307 | `ReadPosDataPlural` / `WritePosDataPlural` | Untested |
+| 0x308 | `ReadBasePosDataPlural` / `WriteBasePosDataPlural` | Untested |
+| 0x309 | `ReadExAxisDataPlural` / `WriteExAxisDataPlural` | Untested |
+
+The plural methods read or write several consecutive items in one request. Each command has a maximum count from the manual (`YHSES.PLURAL_*_MAX`). The library doesn't check it. The controller returns an error code instead.
 
 Not implemented yet:
-* 0x300-0x309 plural data read/write
 * 0x30A, 0x30B alarm data/history with sub code strings
 * 0x8A, 0x8B move instructions
 * 0x8C, 0x30C 32-byte string variables

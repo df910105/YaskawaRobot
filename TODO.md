@@ -17,6 +17,14 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [ ] Add a nuget.org publish step to the workflow (API key as a repo secret)
 - [ ] Confirm the hsinkoyu/fs100 license allows it to be referenced, and credit it in the package description
 
+## Next release (1.1.0)
+
+New public API, so bump the minor version. Release steps: bump `<Version>` in `YRCC/YRCC.csproj` in its own PR, merge, then push tag `v1.1.0`. Only the tag triggers the release.
+
+- [ ] Bump `<Version>` to `1.1.0`
+- [ ] Release notes: plural read/write methods for 0x300-0x309 (`Read*Plural` / `Write*Plural`, `PLURAL_*_MAX` constants)
+- [ ] Release notes, behavior change: `WriteStrData` no longer throws `ArgumentException` for values over 16 bytes. It sends the request and returns the controller's error code
+
 ## API issues for the next major version (2.0.0)
 
 `1.0.1` is released, so any breaking change below requires a major version bump. Ideally batch them into 2.0.0:
@@ -33,7 +41,7 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 
 - [x] Commands enabled (untested on hardware): `RCC07` (position error), `RCC08` (torque), `RCC17` (base position), `RCC18` (external axis), `FCC01` (file control: `FileDelete`, `FileList`, `FileSave`, `FileLoad`)
 - [x] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
-- [ ] The 16-byte limit in `WriteStrData` is based on Big5 byte length; confirm field lengths for other `PendantEncoding` values
+- [x] Removed the client-side 16-byte check in `WriteStrData`; the controller returns an error code for longer values. `WriteStrDataPlural` keeps it because each value has a fixed 16-byte slot
 
 ## Hardware testing (YRC1000)
 
@@ -49,6 +57,8 @@ Implemented and unit-tested against the mock server, but not yet tested on a rea
 - [ ] `FileSave` (byte array and local file), including batch backup `/SPDRV/CMOSBK.BIN`
 - [ ] `FileLoad` (byte array and local file)
 - [ ] `FileDelete`
+- [ ] Plural read/write (0x300-0x309): `ReadIODataPlural`, `ReadRegDataPlural`, `ReadByteDataPlural`, `ReadIntDataPlural`, `ReadDIntDataPlural`, `ReadRealDataPlural`, `ReadStrDataPlural`, `ReadPosDataPlural`, `ReadBasePosDataPlural`, `ReadExAxisDataPlural` and the matching `Write*Plural` methods. Record the error codes returned for counts over `PLURAL_*_MAX` (reads) and for odd I/O / B counts
+- [ ] Plural writes that cross a writable boundary (e.g. registers from 550 with 20 values, past the writable 0-559; I/O from 2950 with 10 values, past 2956): check whether the controller rejects the whole request or writes the valid part before returning an error
 
 ## Documentation
 
