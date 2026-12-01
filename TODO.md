@@ -10,7 +10,8 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [x] Verify `dotnet pack -c Release` output locally (net472 + netstandard2.0, with the CodePages dependency)
 - [ ] Create a nuget.org account and API key (never commit it to the repo)
 - [ ] Publish `1.0.1`: `dotnet nuget push <nupkg> -k <key> -s https://api.nuget.org/v3/index.json`
-- [ ] Add NuGet install instructions to the README and fix the sample code (`rt` and `err` are undeclared, so it can't be copied as-is)
+- [ ] Add NuGet install instructions to the README
+- [x] Fix the README sample code (`rt` and `err` were undeclared, so it couldn't be copied as-is)
 - [x] GitHub Actions: build + pack, create a GitHub Release on `v*` tags (`.github/workflows/ci.yml`, packs `YRCC/YRCC.csproj` only)
 - [x] Publish GitHub Release `v1.0.1` (with nupkg / snupkg); the old `v1.0.0.0` release is annotated as a legacy DLL zip
 - [ ] Add a nuget.org publish step to the workflow (API key as a repo secret)
@@ -33,6 +34,21 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [x] Commands enabled (untested on hardware): `RCC07` (position error), `RCC08` (torque), `RCC17` (base position), `RCC18` (external axis), `FCC01` (file control: `FileDelete`, `FileList`, `FileSave`, `FileLoad`)
 - [x] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
 - [ ] The 16-byte limit in `WriteStrData` is based on Big5 byte length; confirm field lengths for other `PendantEncoding` values
+
+## Hardware testing (YRC1000)
+
+Implemented and unit-tested against the mock server, but not yet tested on a real controller. Examples are in the `Untested` region of `Example/Program.cs`.
+
+- [ ] `ReadAxisName` (0x74)
+- [ ] `ReadPosErrorData` (0x76)
+- [ ] `ReadTorqueData` (0x77): the manual doesn't define the unit; use `LogTorqueByPosture` to work it out, then update the XML docs and README
+- [ ] `ReadBasePosData` / `WriteBasePosData` (0x80): test both data type 0 (pulse) and 16 (base coordinate)
+- [ ] `ReadExAxisData` / `WriteExAxisData` (0x81)
+- [ ] `HLockSwitch` (0x83)
+- [ ] `FileList`
+- [ ] `FileSave` (byte array and local file), including batch backup `/SPDRV/CMOSBK.BIN`
+- [ ] `FileLoad` (byte array and local file)
+- [ ] `FileDelete`
 
 ## Documentation
 

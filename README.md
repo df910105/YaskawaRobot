@@ -2,6 +2,25 @@
 Yaskawa High Speed Ethernet Server for .NET
 
 
+## Usage
+```C#
+using System;
+using YRCC;
+
+class Program
+{
+    static void Main()
+    {
+        using (var yrc1000 = new YHSES("192.168.255.1"))
+        {
+            var systemInfo = new SystemInfo();
+            int rt = yrc1000.ReadSystemInfoData(11, ref systemInfo, out ushort err);
+            Console.WriteLine(rt == 0 ? systemInfo.ToString() : $"Error: {rt}, {err:X4}");
+        }
+    }
+}
+```
+
 ## Controller Support
 | Controller   | Status |
 |--------------|--------|
@@ -21,25 +40,56 @@ Notes:
 * C# (.NET Framework 4.7.2, .NET Standard 2.0 -- covers .NET Core 2.0+, .NET 5/6/7/8/9+)
 * LabVIEW (.NET Framework 4.7.2)
 
-## Methods
-43/47 Robot control commands is completed.
+## Features
+Supports the robot control commands (port 10040) and file control commands (port 10041) of the High Speed Ethernet Server.
 
-## Usage
-```C#
-using YRCC;
+Methods return the controller status (0 = OK) and the error code through `err_code`. Connection errors return 1 instead of throwing.
 
-class Program
-{
-    static void Main()
-    {
-        YHSES yrc1000 = new YHSES("192.168.255.1");
-        
-        SystemInfo systemInfo = new SystemInfo();
-        rt = yrc1000.ReadSystemInfoData(11, ref systemInfo, out err);
-        Console.WriteLine(systemInfo);
-    }
-}
-```
+Pendant-language text (alarm names, `DisplayMessage`, S variables) uses `YHSES.PendantEncoding`, which defaults to Big5. Set it to match the pendant language.
+
+## Implementation Status
+Based on the manual [178942-1CD](#ref). "Tested" means tested on a YRC1000. "Untested" means it's only covered by unit tests against a mock server.
+
+### Robot control (26/45)
+| Command | Method | Status |
+|---|---|---|
+| 0x70 | `ReadAlarmData` | Tested |
+| 0x71 | `ReadAlarmHistory` | Tested |
+| 0x72 | `ReadStatusInfo` | Tested |
+| 0x73 | `ReadExecutingJob` | Tested |
+| 0x74 | `ReadAxisName` | Untested |
+| 0x75 | `ReadRobotPos` | Tested |
+| 0x76 | `ReadPosErrorData` | Untested |
+| 0x77 | `ReadTorqueData` | Untested, the unit is not documented in the manual |
+| 0x78 | `ReadIOData` / `WriteIOData` | Tested |
+| 0x79 | `ReadRegData` / `WriteRegData` | Tested |
+| 0x7A | `ReadByteData` / `WriteByteData` | Tested |
+| 0x7B | `ReadIntData` / `WriteIntData` | Tested |
+| 0x7C | `ReadDIntData` / `WriteDIntData` | Tested |
+| 0x7D | `ReadRealData` / `WriteRealData` | Tested |
+| 0x7E | `ReadStrData` / `WriteStrData` | Tested |
+| 0x7F | `ReadPosData` / `WritePosData` | Tested |
+| 0x80 | `ReadBasePosData` / `WriteBasePosData` | Untested |
+| 0x81 | `ReadExAxisData` / `WriteExAxisData` | Untested |
+| 0x82 | `AlarmReset` / `ErrorCancel` | Tested |
+| 0x83 | `HoldSwitch` / `ServoSwitch` | Tested |
+| 0x83 | `HLockSwitch` | Untested |
+| 0x84 | `SwitchCycleType` | Tested |
+| 0x85 | `DisplayMessage` | Tested |
+| 0x86 | `StartJob` | Tested |
+| 0x87 | `SelectJob` | Tested |
+| 0x88 | `ReadTimeData` | Tested |
+| 0x89 | `ReadSystemInfoData` | Tested |
+
+Not implemented yet:
+* 0x300-0x309 plural data read/write
+* 0x30A, 0x30B alarm data/history with sub code strings
+* 0x8A, 0x8B move instructions
+* 0x8C, 0x30C 32-byte string variables
+* 0x0411-0x0413 encoder temperature, regenerative power, converter temperature
+
+### File control (5/5)
+`FileDelete`, `FileLoad`, `FileSave`, `FileList`. For a batch CMOS backup, call `FileSave("/SPDRV/CMOSBK.BIN", ...)`. None of these have been tested on hardware yet.
 
 ## Ref
 * https://github.com/hsinkoyu/fs100
