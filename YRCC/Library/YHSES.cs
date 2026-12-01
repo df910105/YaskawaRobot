@@ -150,6 +150,76 @@ namespace YRCC
             }
         }
 
+        /// <summary>
+        /// 送出多筆讀寫 (Plural) 請求。資料區為「筆數 (4 bytes)」+ 寫入資料（讀取時為空）。
+        /// Attribute 固定為 0，Service 0x33 為讀取、0x34 為寫入。
+        /// 筆數上限、倍數、封包大小等規則交由控制器判斷並回傳錯誤碼，這裡不檢查。
+        /// </summary>
+        private PacketAns TransmitPlural(ushort command, ushort start, byte service, int count, byte[] values)
+        {
+            byte[] data = BitConverter.GetBytes((uint)count)
+                .Concat(values ?? new byte[0])
+                .ToArray();
+            var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
+                command, start, 0, service,
+                data, (ushort)data.Length);
+            return Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
+        }
+
+        /// <summary>
+        /// 多筆讀取 (Service 0x33)。回應資料區為「筆數 (4 bytes)」+ 每筆 elementSize bytes 的資料。
+        /// </summary>
+        /// <param name="command">指令編號 (0x300~0x309)</param>
+        /// <param name="start">起始編號</param>
+        /// <param name="count">讀取筆數</param>
+        /// <param name="elementSize">每筆資料的位元組數</param>
+        /// <param name="decode">由 (資料, 位移) 解出一筆資料</param>
+        /// <param name="values">讀取到的資料；失敗時為空陣列</param>
+        /// <param name="err_code">附加錯誤碼</param>
+        private int ReadPlural<T>(ushort command, ushort start, int count,
+            int elementSize, Func<byte[], int, T> decode, out T[] values, out ushort err_code)
+        {
+            if (count < 0)
+            {
+                //筆數以 32bit 無號整數送出，負數會變成錯誤的值
+                throw new ArgumentOutOfRangeException(nameof(count), count, "Count must not be negative.");
+            }
+            var ans = TransmitPlural(command, start, 0x33, count, null);
+            err_code = ans.added_status;
+            values = new T[0];
+            if (ans.status == ERROR_SUCCESS && ans.data.Length >= 4)
+            {
+                //以回應中的筆數為準，但不超過實際收到的完整筆數
+                long answered = BitConverter.ToUInt32(ans.data, 0);
+                int available = (ans.data.Length - 4) / elementSize;
+                int n = (int)Math.Min(answered, available);
+                values = new T[n];
+                for (int i = 0; i < n; i++)
+                {
+                    values[i] = decode(ans.data, 4 + i * elementSize);
+                }
+            }
+            return ans.status;
+        }
+
+        /// <summary>
+        /// 多筆寫入 (Service 0x34)。請求資料區為「筆數 (4 bytes)」+ 依序編碼的每筆資料。
+        /// </summary>
+        /// <param name="command">指令編號 (0x300~0x309)</param>
+        /// <param name="start">起始編號</param>
+        /// <param name="values">要寫入的資料</param>
+        /// <param name="encode">將一筆資料編碼為位元組</param>
+        /// <param name="err_code">附加錯誤碼</param>
+        private int WritePlural<T>(ushort command, ushort start, T[] values,
+            Func<T, byte[]> encode, out ushort err_code)
+        {
+            if (values == null) throw new ArgumentNullException("data");
+            byte[] bytes = values.SelectMany(encode).ToArray();
+            var ans = TransmitPlural(command, start, 0x34, values.Length, bytes);
+            err_code = ans.added_status;
+            return ans.status;
+        }
+
         private byte[] GenerateErrorAnsPacket(byte result, ushort errno)
         {
             //when error, result and error number are what callers care about
