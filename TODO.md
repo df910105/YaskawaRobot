@@ -34,6 +34,21 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [x] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
 - [ ] The 16-byte limit in `WriteStrData` is based on Big5 byte length; confirm field lengths for other `PendantEncoding` values
 
+## Hardware testing (YRC1000)
+
+Implemented and unit-tested against the mock server, but not yet tested on a real controller. Examples are in the `Untested` region of `Example/Program.cs`.
+
+- [ ] `ReadAxisName` (0x74)
+- [ ] `ReadPosErrorData` (0x76)
+- [ ] `ReadTorqueData` (0x77): the manual doesn't define the unit; use `LogTorqueByPosture` to work it out, then update the XML docs and README
+- [ ] `ReadBasePosData` / `WriteBasePosData` (0x80): test both data type 0 (pulse) and 16 (base coordinate)
+- [ ] `ReadExAxisData` / `WriteExAxisData` (0x81)
+- [ ] `HLockSwitch` (0x83)
+- [ ] `FileList`
+- [ ] `FileSave` (byte array and local file), including batch backup `/SPDRV/CMOSBK.BIN`
+- [ ] `FileLoad` (byte array and local file)
+- [ ] `FileDelete`
+
 ## Documentation
 
 - [ ] Update `CLAUDE.md`: `YHSES` implements `IDisposable`; package release process (bump `<Version>` → merge → push a matching `v*` tag)
