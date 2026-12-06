@@ -15,7 +15,7 @@ namespace YRCC
         /// <param name="config"></param>
         /// <param name="err_code"></param>
         /// <returns></returns>
-        public int ReadPosData(ushort number, ref Posistion config, out ushort err_code)
+        public int ReadPosData(ushort number, ref Position config, out ushort err_code)
         {
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
                 0x7F, number, 0, 0x01,
@@ -48,7 +48,7 @@ namespace YRCC
         /// <param name="config"></param>
         /// <param name="err_code"></param>
         /// <returns></returns>
-        public int WritePosData(ushort number, Posistion config, out ushort err_code)
+        public int WritePosData(ushort number, Position config, out ushort err_code)
         {
             var bytes = ParsePositionDataBytes(config);
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
@@ -59,7 +59,7 @@ namespace YRCC
             return ans.status;
         }
 
-        private byte[] ParsePositionDataBytes(Posistion config)
+        private byte[] ParsePositionDataBytes(Position config)
         {
             return BitConverter.GetBytes(config.DataType)
                 .Concat(BitConverter.GetBytes(config.Figure))
