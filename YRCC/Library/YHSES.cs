@@ -240,6 +240,22 @@ namespace YRCC
             }
         }
 
+        /// <summary>
+        /// 由回應資料讀取 32bit 有號整數；資料長度不足時回傳 0，避免控制器回應比手冊短時丟出例外。
+        /// </summary>
+        private static int ToInt32OrZero(byte[] data, int offset)
+        {
+            return data.Length >= offset + 4 ? BitConverter.ToInt32(data, offset) : 0;
+        }
+
+        /// <summary>
+        /// 由回應資料讀取 32bit 無號整數；資料長度不足時回傳 0，避免控制器回應比手冊短時丟出例外。
+        /// </summary>
+        private static uint ToUInt32OrZero(byte[] data, int offset)
+        {
+            return data.Length >= offset + 4 ? BitConverter.ToUInt32(data, offset) : 0;
+        }
+
         private byte[] GenerateErrorAnsPacket(byte result, ushort errno)
         {
             //when error, result and error number are what callers care about
