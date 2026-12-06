@@ -413,6 +413,8 @@ namespace Example
 
                 //RCC39/40 移動指令：機器人會實際移動！
                 //請先確認工作範圍淨空、以低速測試，並準備好緊急停止。需伺服 ON 且為遠端模式。
+                //實驗性功能（尚未經實機驗證），預設停用，必須明確啟用才能呼叫。
+                yrc1000.EnableMotionCommands = true;
                 //RCC40 脈波移動：R1 以 1% 速度關節移動到各軸 0 pulse（請依實際情況修改目標位置）
                 var pulseMove = new MovePulseData
                 {

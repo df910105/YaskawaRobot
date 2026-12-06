@@ -96,6 +96,13 @@ namespace YRCC
         /// </summary>
         public Encoding PendantEncoding { get; set; }
 
+        /// <summary>
+        /// 是否允許送出會使機器人實際移動的指令（<see cref="MoveCartesian"/>、<see cref="MovePulse"/>）。預設為 false。
+        /// 未啟用時呼叫移動指令會丟出 <see cref="InvalidOperationException"/>，且不會送出任何封包。
+        /// 移動指令為實驗性功能，尚未經實機驗證，啟用前請確認工作範圍淨空、以低速測試並準備好緊急停止。
+        /// </summary>
+        public bool EnableMotionCommands { get; set; } = false;
+
         #endregion
 
         /// <summary>
@@ -218,6 +225,19 @@ namespace YRCC
             var ans = TransmitPlural(command, start, 0x34, values.Length, bytes);
             err_code = ans.added_status;
             return ans.status;
+        }
+
+        /// <summary>
+        /// 移動指令的安全閘門：未啟用 <see cref="EnableMotionCommands"/> 時在送出前丟出例外。
+        /// </summary>
+        private void EnsureMotionCommandsEnabled(string command)
+        {
+            if (!EnableMotionCommands)
+            {
+                throw new InvalidOperationException(
+                    command + " moves the robot and is experimental (not verified on hardware). " +
+                    "Set EnableMotionCommands = true to allow motion commands.");
+            }
         }
 
         private byte[] GenerateErrorAnsPacket(byte result, ushort errno)

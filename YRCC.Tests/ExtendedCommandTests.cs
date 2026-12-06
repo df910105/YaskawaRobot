@@ -36,6 +36,13 @@ namespace YRCC.Tests
         private static YHSES Client(MockHsesServer server) =>
             new YHSES("127.0.0.1", 1000, Encoding.ASCII) { PORT_ROBOT_CONTROL = server.Port };
 
+        private static YHSES MotionClient(MockHsesServer server)
+        {
+            var client = Client(server);
+            client.EnableMotionCommands = true;
+            return client;
+        }
+
         private static byte[] SubCodeAlarmPayload()
         {
             return Ints(123, 456, 7)
@@ -105,7 +112,7 @@ namespace YRCC.Tests
                 11, 12, 13,
                 21, 22, 23, 24, 25, 26);
             using var server = Reply(0x8A, 3, 1, 0x02, check: req => Assert.Equal(expected, req.Payload));
-            using var client = Client(server);
+            using var client = MotionClient(server);
 
             Assert.Equal(0, client.MoveCartesian(MOVE_OPERATION.StraightIncrement, data, out ushort err));
             Assert.Equal((ushort)0, err);
@@ -129,7 +136,7 @@ namespace YRCC.Tests
                 11, 12, 13,
                 21, 22, 23, 24, 25, 26);
             using var server = Reply(0x8B, 1, 1, 0x02, check: req => Assert.Equal(expected, req.Payload));
-            using var client = Client(server);
+            using var client = MotionClient(server);
 
             Assert.Equal(0, client.MovePulse(MOVE_OPERATION.LinkAbsolute, data, out _));
             Assert.Equal(88, expected.Length);
@@ -140,10 +147,25 @@ namespace YRCC.Tests
         {
             using var server = new MockHsesServer(req =>
                 MockHsesServer.BuildAnswer(0x01, req.RequestId, 0x80000000, req.Service));
-            using var client = Client(server);
+            using var client = MotionClient(server);
 
             Assert.Throws<ArgumentNullException>(() => client.MoveCartesian(MOVE_OPERATION.LinkAbsolute, null, out _));
             Assert.Throws<ArgumentNullException>(() => client.MovePulse(MOVE_OPERATION.LinkAbsolute, null, out _));
+            Assert.Empty(server.ReceivedPackets);
+        }
+
+        [Fact]
+        public void MoveCommands_DisabledByDefault_ThrowWithoutSending()
+        {
+            using var server = new MockHsesServer(req =>
+                MockHsesServer.BuildAnswer(0x01, req.RequestId, 0x80000000, req.Service));
+            using var client = Client(server);
+
+            Assert.False(client.EnableMotionCommands);
+            Assert.Throws<InvalidOperationException>(() => client.MoveCartesian(MOVE_OPERATION.LinkAbsolute, new MoveCartesianData(), out _));
+            Assert.Throws<InvalidOperationException>(() => client.MovePulse(MOVE_OPERATION.LinkAbsolute, new MovePulseData(), out _));
+            // The gate is checked before argument validation, so null data also reports the disabled gate.
+            Assert.Throws<InvalidOperationException>(() => client.MovePulse(MOVE_OPERATION.LinkAbsolute, null, out _));
             Assert.Empty(server.ReceivedPackets);
         }
 
@@ -152,7 +174,7 @@ namespace YRCC.Tests
         {
             using var server = new MockHsesServer(req =>
                 MockHsesServer.BuildAnswer(0x01, req.RequestId, 0x80000000, req.Service, status: 0x1F, addedStatus: 0xB008));
-            using var client = Client(server);
+            using var client = MotionClient(server);
 
             var data = new MoveCartesianData { RobotGroup = 1, StationGroup = 1 };
             Assert.Equal(0x1F, client.MoveCartesian(MOVE_OPERATION.LinkAbsolute, data, out ushort err));

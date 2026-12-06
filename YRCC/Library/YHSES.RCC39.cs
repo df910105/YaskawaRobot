@@ -10,6 +10,7 @@ namespace YRCC
         /// [RCC39] 移動指令，直角座標 (0x8A)。會使機器人實際移動，請確認安全後再執行。
         /// </summary>
         /// <remarks>
+        /// <para>實驗性功能：尚未經實機驗證。須先將 <see cref="EnableMotionCommands"/> 設為 true 才能使用。</para>
         /// 不可同時指定機器人與站台，否則控制器回傳 0xB008（控制群組設定錯誤）。
         /// 參數 S2C1949 = 1 時，教導模式與再生模式下的執行會受到限制。
         /// </remarks>
@@ -17,9 +18,11 @@ namespace YRCC
         /// <param name="data">移動資料</param>
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
+        /// <exception cref="InvalidOperationException"><see cref="EnableMotionCommands"/> 未啟用</exception>
         /// <exception cref="ArgumentNullException">data 為 null</exception>
         public int MoveCartesian(MOVE_OPERATION operation, MoveCartesianData data, out ushort err_code)
         {
+            EnsureMotionCommandsEnabled(nameof(MoveCartesian));
             if (data == null) throw new ArgumentNullException(nameof(data));
             var bytes = new[]
             {
