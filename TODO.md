@@ -25,6 +25,7 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [ ] Release notes: plural read/write methods for 0x300-0x309 (`Read*Plural` / `Write*Plural`, `PLURAL_*_MAX` constants)
 - [ ] Release notes: remaining robot control commands (0x30A/0x30B sub code alarms, 0x8A/0x8B move instructions, 0x8C/0x30C 32-byte strings, 0x0411-0x0413 encoder temperature, regenerative power, converter temperature). All 45 robot control commands are now implemented
 - [ ] Release notes, behavior change: `WriteStrData` no longer throws `ArgumentException` for values over 16 bytes. It sends the request and returns the controller's error code
+- [ ] Release notes, behavior change: older single read methods (RCC01-06, RCC09-14, RCC16) no longer throw when the answer is shorter than the manual layout; missing fields read as 0 (scalar reads keep the old value). `WritePosData` / `WriteBasePosData` / `WriteExAxisData` throw `ArgumentNullException` for a null `config` (was `NullReferenceException`), and `WritePosData` sends zero axes when `AxisData` is null
 - [x] Breaking change: `Posistion` / `BasePosistion` renamed to `Position` / `BasePosition`
 - [ ] `ERROR_CONNECTION = 1` can't be told apart from controller status value 1 (transport errors and controller status share the `int` return value)
 - [ ] `req_id` is always 0, so responses aren't matched to requests (a late packet after a timeout can be read by the next request)

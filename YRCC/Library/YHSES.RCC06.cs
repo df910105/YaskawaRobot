@@ -23,19 +23,21 @@ namespace YRCC
             err_code = ans.added_status;
             if (ans.status == ERROR_SUCCESS)
             {
-                config.DataType = BitConverter.ToUInt32(ans.data, 0);
-                config.Figure = BitConverter.ToUInt32(ans.data, 4);
-                config.ToolNumber = BitConverter.ToUInt32(ans.data, 8);
-                config.UserCoordNumber = BitConverter.ToUInt32(ans.data, 12);
-                config.ExtendedType = BitConverter.ToUInt32(ans.data, 16);
-                config.AxisData.Axis_1 = BitConverter.ToInt32(ans.data, 20);
-                config.AxisData.Axis_2 = BitConverter.ToInt32(ans.data, 24);
-                config.AxisData.Axis_3 = BitConverter.ToInt32(ans.data, 28);
-                config.AxisData.Axis_4 = BitConverter.ToInt32(ans.data, 32);
-                config.AxisData.Axis_5 = BitConverter.ToInt32(ans.data, 36);
-                config.AxisData.Axis_6 = BitConverter.ToInt32(ans.data, 40);
-                config.AxisData.Axis_7 = ans.data.Length >= 48 ? BitConverter.ToInt32(ans.data, 44) : 0;
-                config.AxisData.Axis_8 = ans.data.Length >= 52 ? BitConverter.ToInt32(ans.data, 48) : 0;
+                if (config == null) config = new Position();
+                if (config.AxisData == null) config.AxisData = new Axis();
+                config.DataType = ToUInt32OrZero(ans.data, 0);
+                config.Figure = ToUInt32OrZero(ans.data, 4);
+                config.ToolNumber = ToUInt32OrZero(ans.data, 8);
+                config.UserCoordNumber = ToUInt32OrZero(ans.data, 12);
+                config.ExtendedType = ToUInt32OrZero(ans.data, 16);
+                config.AxisData.Axis_1 = ToInt32OrZero(ans.data, 20);
+                config.AxisData.Axis_2 = ToInt32OrZero(ans.data, 24);
+                config.AxisData.Axis_3 = ToInt32OrZero(ans.data, 28);
+                config.AxisData.Axis_4 = ToInt32OrZero(ans.data, 32);
+                config.AxisData.Axis_5 = ToInt32OrZero(ans.data, 36);
+                config.AxisData.Axis_6 = ToInt32OrZero(ans.data, 40);
+                config.AxisData.Axis_7 = ToInt32OrZero(ans.data, 44);
+                config.AxisData.Axis_8 = ToInt32OrZero(ans.data, 48);
             }
             return ans.status;
 

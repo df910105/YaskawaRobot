@@ -24,7 +24,7 @@ namespace YRCC
         }
 
         /// <summary>
-        /// [RCC20] 螢幕鎖定切換開關 (0x83)
+        /// [RCC20] HLOCK 操作鎖定切換開關 (0x83)。ON 時鎖定教導盒與 I/O 的操作（模式切換、啟動等）
         /// </summary>
         /// <param name="on_off"></param>
         /// <param name="err_code"></param>

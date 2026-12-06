@@ -31,9 +31,9 @@ namespace YRCC
 
         private void AlarmDataDecode(AlarmData alarm, byte[] packetData)
         {
-            alarm.Code = BitConverter.ToUInt32(packetData, 0);
-            alarm.Data = BitConverter.ToUInt32(packetData, 4);
-            alarm.Type = BitConverter.ToUInt32(packetData, 8);
+            alarm.Code = ToUInt32OrZero(packetData, 0);
+            alarm.Data = ToUInt32OrZero(packetData, 4);
+            alarm.Type = ToUInt32OrZero(packetData, 8);
             string timeString = ascii.GetString(packetData.Skip(12).Take(16).ToArray());
             if (DateTime.TryParseExact(timeString, DATE_PATTERN, null,
                 System.Globalization.DateTimeStyles.None, out DateTime dateTime))

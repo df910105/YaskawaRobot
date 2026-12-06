@@ -21,7 +21,7 @@ namespace YRCC
                 new byte[0], 0);
             var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
             err_code = ans.added_status;
-            if (ans.status == ERROR_SUCCESS)
+            if (ans.status == ERROR_SUCCESS && ans.data.Length >= 2)
             {
                 data = BitConverter.ToUInt16(ans.data, 0);
             }
@@ -29,7 +29,7 @@ namespace YRCC
         }
 
         /// <summary>
-        /// [RCC10] 寫入暫存器資料 (0x79). Register 0 to 599 is writable.
+        /// [RCC10] 寫入暫存器資料 (0x79). Register 0 to 559 is writable.
         /// </summary>
         /// <param name="number"></param>
         /// <param name="data"></param>
