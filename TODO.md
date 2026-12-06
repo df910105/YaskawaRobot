@@ -1,6 +1,6 @@
 # TODO
 
-Last updated: 2026-12-01
+Last updated: 2026-12-06
 
 ## NuGet publishing
 
@@ -17,20 +17,15 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 - [ ] Add a nuget.org publish step to the workflow (API key as a repo secret)
 - [ ] Confirm the hsinkoyu/fs100 license allows it to be referenced, and credit it in the package description
 
-## Next release (1.1.0)
+## Next release (2.0.0)
 
-New public API, so bump the minor version. Release steps: bump `<Version>` in `YRCC/YRCC.csproj` in its own PR, merge, then push tag `v1.1.0`. Only the tag triggers the release.
+`1.0.1` is released; skipping `1.1.0` and batching new features + breaking API changes into `2.0.0`. Release steps: bump `<Version>` in `YRCC/YRCC.csproj` in its own PR, merge, then push tag `v2.0.0`. Only the tag triggers the release.
 
-- [ ] Bump `<Version>` to `1.1.0`
+- [ ] Bump `<Version>` to `2.0.0`
 - [ ] Release notes: plural read/write methods for 0x300-0x309 (`Read*Plural` / `Write*Plural`, `PLURAL_*_MAX` constants)
 - [ ] Release notes: remaining robot control commands (0x30A/0x30B sub code alarms, 0x8A/0x8B move instructions, 0x8C/0x30C 32-byte strings, 0x0411-0x0413 encoder temperature, regenerative power, converter temperature). All 45 robot control commands are now implemented
 - [ ] Release notes, behavior change: `WriteStrData` no longer throws `ArgumentException` for values over 16 bytes. It sends the request and returns the controller's error code
-
-## API issues for the next major version (2.0.0)
-
-`1.0.1` is released, so any breaking change below requires a major version bump. Ideally batch them into 2.0.0:
-
-- [ ] `Posistion` / `BasePosistion` are misspelled (`Position`); fixing this is a breaking change
+- [x] Breaking change: `Posistion` / `BasePosistion` renamed to `Position` / `BasePosition`
 - [ ] `ERROR_CONNECTION = 1` can't be told apart from controller status value 1 (transport errors and controller status share the `int` return value)
 - [ ] `req_id` is always 0, so responses aren't matched to requests (a late packet after a timeout can be read by the next request)
 - [ ] `DisplayMessage` has no length limit check (confirm the protocol's maximum length first)
@@ -41,12 +36,15 @@ New public API, so bump the minor version. Release steps: bump `<Version>` in `Y
 ## Features
 
 - [x] Commands enabled (untested on hardware): `RCC07` (position error), `RCC08` (torque), `RCC17` (base position), `RCC18` (external axis), `FCC01` (file control: `FileDelete`, `FileList`, `FileSave`, `FileLoad`)
-- [x] Before enabling `RCC17`, handle `BasePosistion.AxisData` defaulting to null
+- [x] Before enabling `RCC17`, handle `BasePosition.AxisData` defaulting to null
 - [x] Removed the client-side 16-byte check in `WriteStrData`; the controller returns an error code for longer values. `WriteStrDataPlural` keeps it because each value has a fixed 16-byte slot
+- [ ] Lightweight CLI tool (`YRCC.Cli`, callable from `cmd` / scripts, optional `--json` output): prioritize read-only diagnostics, file backup, and hardware-test probing (avoid or guard motion commands)
 
 ## Hardware testing (YRC1000)
 
 Implemented and unit-tested against the mock server, but not yet tested on a real controller. Examples are in the `Untested` region of `Example/Program.cs`.
+
+- [ ] Open a GitHub issue calling for community volunteers to run hardware tests on real controllers (YRC1000 / DX200 / FS100) — no physical robot available locally in the short term
 
 - [ ] `ReadAxisName` (0x74)
 - [ ] `ReadPosErrorData` (0x76)
