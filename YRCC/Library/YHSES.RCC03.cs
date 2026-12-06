@@ -24,8 +24,8 @@ namespace YRCC
             err_code = ans.added_status;
             if (ans.status == ERROR_SUCCESS)
             {
-                data_1 = BitConverter.ToUInt32(ans.data, 0);
-                data_2 = BitConverter.ToUInt32(ans.data, 4);
+                data_1 = ToUInt32OrZero(ans.data, 0);
+                data_2 = ToUInt32OrZero(ans.data, 4);
             }
             return ans.status;
         }
@@ -45,8 +45,8 @@ namespace YRCC
             err_code = ans.added_status;
             if (ans.status == ERROR_SUCCESS)
             {
-                status.Data1 = BitConverter.ToUInt32(ans.data, 0);
-                status.Data2 = BitConverter.ToUInt32(ans.data, 4);
+                status.Data1 = ToUInt32OrZero(ans.data, 0);
+                status.Data2 = ToUInt32OrZero(ans.data, 4);
             }
             return ans.status;
         }

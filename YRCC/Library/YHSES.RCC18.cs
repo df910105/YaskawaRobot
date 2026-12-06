@@ -43,8 +43,10 @@ namespace YRCC
         /// <param name="config">外部軸位置資料（DataType: 0=Pulse）</param>
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
+        /// <exception cref="ArgumentNullException">config 為 null</exception>
         public int WriteExAxisData(ushort number, BasePosition config, out ushort err_code)
         {
+            if (config == null) throw new ArgumentNullException(nameof(config));
             var bytes = ParsePositionDataBytes(config);
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
                 0x81, number, 0, 0x02,

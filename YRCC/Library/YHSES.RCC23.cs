@@ -8,7 +8,7 @@ namespace YRCC
         /// 本頁功能確認於 2022/10/31 by Willy
         
         /// <summary>
-        /// [RCC23] 程式選擇 (0x86)
+        /// [RCC23] 程式啟動 (0x86)
         /// </summary>
         /// <param name="err_code"></param>
         /// <returns></returns>

@@ -25,9 +25,9 @@ namespace YRCC
             if (ans.status == ERROR_SUCCESS)
             {
                 job.JobName = utf_8.GetString(ans.data.Skip(0).Take(32).ToArray()).TrimEnd('\0');
-                job.Line = BitConverter.ToUInt32(ans.data, 32);
-                job.Step = BitConverter.ToUInt32(ans.data, 36);
-                job.SpeedOverride = BitConverter.ToUInt32(ans.data, 40);
+                job.Line = ToUInt32OrZero(ans.data, 32);
+                job.Step = ToUInt32OrZero(ans.data, 36);
+                job.SpeedOverride = ToUInt32OrZero(ans.data, 40);
             }
             return ans.status;
         }

@@ -21,7 +21,7 @@ namespace YRCC
                 new byte[0], 0);
             var ans = Transmit(req.ToBytes(), PORT_ROBOT_CONTROL);
             err_code = ans.added_status;
-            if (ans.status == ERROR_SUCCESS)
+            if (ans.status == ERROR_SUCCESS && ans.data.Length >= 4)
             {
                 data = BitConverter.ToInt32(ans.data, 0);
             }

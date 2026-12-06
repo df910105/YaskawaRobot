@@ -56,16 +56,7 @@ namespace YRCC
         private byte[] EncodePluralPosition(Position value)
         {
             if (value == null) throw new ArgumentException("Position elements must not be null.", "data");
-            if (value.AxisData != null) return ParsePositionDataBytes(value);
-            return ParsePositionDataBytes(new Position
-            {
-                DataType = value.DataType,
-                Figure = value.Figure,
-                ToolNumber = value.ToolNumber,
-                UserCoordNumber = value.UserCoordNumber,
-                ExtendedType = value.ExtendedType,
-                AxisData = new Axis()
-            });
+            return ParsePositionDataBytes(value);
         }
 
         private static Axis DecodePluralAxis(byte[] data, int offset)
