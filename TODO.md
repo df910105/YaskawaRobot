@@ -46,7 +46,7 @@ Package ID `YaskawaRobot.YHSES` (assembly name is still `YRCC`). Current version
 
 Implemented and unit-tested against the mock server, but not yet tested on a real controller. Examples are in the `Untested` region of `Example/Program.cs`.
 
-- [ ] Open a GitHub issue calling for community volunteers to run hardware tests on real controllers (YRC1000 / DX200 / FS100) — no physical robot available locally in the short term
+- [x] Opened [#24](https://github.com/df910105/YaskawaRobot/issues/24) calling for community volunteers to run hardware tests on real controllers (YRC1000 / DX200 / FS100); report results there
 
 - [ ] `ReadAxisName` (0x74)
 - [ ] `ReadPosErrorData` (0x76)
