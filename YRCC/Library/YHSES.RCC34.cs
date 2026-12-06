@@ -20,10 +20,10 @@ namespace YRCC
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
         /// <exception cref="ArgumentOutOfRangeException">count 為負數</exception>
-        public int ReadPosDataPlural(ushort start, int count, out Posistion[] data, out ushort err_code)
+        public int ReadPosDataPlural(ushort start, int count, out Position[] data, out ushort err_code)
         {
             return ReadPlural(0x307, start, count, 52,
-                DecodePluralPosistion, out data, out err_code);
+                DecodePluralPosition, out data, out err_code);
         }
 
         /// <summary>
@@ -34,15 +34,15 @@ namespace YRCC
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
         /// <exception cref="ArgumentNullException">data 為 null</exception>
-        public int WritePosDataPlural(ushort start, Posistion[] data, out ushort err_code)
+        public int WritePosDataPlural(ushort start, Position[] data, out ushort err_code)
         {
             return WritePlural(0x307, start, data,
-                EncodePluralPosistion, out err_code);
+                EncodePluralPosition, out err_code);
         }
 
-        private static Posistion DecodePluralPosistion(byte[] data, int offset)
+        private static Position DecodePluralPosition(byte[] data, int offset)
         {
-            return new Posistion
+            return new Position
             {
                 DataType = BitConverter.ToUInt32(data, offset),
                 Figure = BitConverter.ToUInt32(data, offset + 4),
@@ -53,11 +53,11 @@ namespace YRCC
             };
         }
 
-        private byte[] EncodePluralPosistion(Posistion value)
+        private byte[] EncodePluralPosition(Position value)
         {
             if (value == null) throw new ArgumentException("Position elements must not be null.", "data");
             if (value.AxisData != null) return ParsePositionDataBytes(value);
-            return ParsePositionDataBytes(new Posistion
+            return ParsePositionDataBytes(new Position
             {
                 DataType = value.DataType,
                 Figure = value.Figure,

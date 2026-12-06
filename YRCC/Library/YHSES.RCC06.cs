@@ -14,7 +14,7 @@ namespace YRCC
         /// <param name="config"></param>
         /// <param name="err_code"></param>
         /// <returns></returns>
-        public int ReadRobotPos(ushort robot_number, ref Posistion config, out ushort err_code)
+        public int ReadRobotPos(ushort robot_number, ref Position config, out ushort err_code)
         {
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
                 0x75, robot_number, 0, 0x01,
@@ -45,7 +45,7 @@ namespace YRCC
     /// <summary>
     /// 機器人位置原始資訊，請留意型態(pulse/coord)以及轉換單位。
     /// </summary>
-    public class Posistion
+    public class Position
     {
         /// <summary>
         /// 資料型態(pulse/coord)

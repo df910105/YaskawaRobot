@@ -291,8 +291,8 @@ namespace YRCC.Tests
         {
             var values = new[]
             {
-                new Posistion { DataType = 0, AxisData = new Axis { Axis_1 = 1, Axis_8 = -8 } },
-                new Posistion
+                new Position { DataType = 0, AxisData = new Axis { Axis_1 = 1, Axis_8 = -8 } },
+                new Position
                 {
                     DataType = 16, Figure = 2, ToolNumber = 3, UserCoordNumber = 4, ExtendedType = 5,
                     AxisData = new Axis { Axis_1 = 1000, Axis_2 = -2000, Axis_3 = 3000, Axis_4 = -4000,
@@ -304,7 +304,7 @@ namespace YRCC.Tests
             using var client = CreateClient(server);
 
             Assert.Equal(0, client.WritePosDataPlural(10, values, out _));
-            Assert.Equal(0, client.ReadPosDataPlural(10, values.Length, out Posistion[] read, out _));
+            Assert.Equal(0, client.ReadPosDataPlural(10, values.Length, out Position[] read, out _));
 
             Assert.Equal(values.Length, read.Length);
             for (int i = 0; i < values.Length; i++)
@@ -323,15 +323,15 @@ namespace YRCC.Tests
         {
             var values = new[]
             {
-                new BasePosistion { DataType = 0, AxisData = new Axis { Axis_1 = 11, Axis_8 = -88 } },
-                new BasePosistion { DataType = 16, AxisData = new Axis { Axis_2 = -22, Axis_7 = 77 } }
+                new BasePosition { DataType = 0, AxisData = new Axis { Axis_1 = 11, Axis_8 = -88 } },
+                new BasePosition { DataType = 16, AxisData = new Axis { Axis_2 = -22, Axis_7 = 77 } }
             };
 
             using (var server = CreateEchoServer(0x308, 1, payload => Assert.Equal(4 + 36 * values.Length, payload.Length)))
             using (var client = CreateClient(server))
             {
                 Assert.Equal(0, client.WriteBasePosDataPlural(1, values, out _));
-                Assert.Equal(0, client.ReadBasePosDataPlural(1, values.Length, out BasePosistion[] read, out _));
+                Assert.Equal(0, client.ReadBasePosDataPlural(1, values.Length, out BasePosition[] read, out _));
                 Assert.Equal(values.Select(v => v.ToString()), read.Select(v => v.ToString()));
             }
 
@@ -339,7 +339,7 @@ namespace YRCC.Tests
             using (var client = CreateClient(server))
             {
                 Assert.Equal(0, client.WriteExAxisDataPlural(2, values, out _));
-                Assert.Equal(0, client.ReadExAxisDataPlural(2, values.Length, out BasePosistion[] read, out _));
+                Assert.Equal(0, client.ReadExAxisDataPlural(2, values.Length, out BasePosition[] read, out _));
                 Assert.Equal(values.Select(v => v.ToString()), read.Select(v => v.ToString()));
             }
         }
@@ -351,8 +351,8 @@ namespace YRCC.Tests
                 MockHsesServer.BuildAnswer(0x01, req.RequestId, 0x80000000, req.Service));
             using var client = CreateClient(server);
 
-            Assert.Throws<ArgumentException>(() => client.WritePosDataPlural(0, new Posistion[] { null }, out _));
-            Assert.Throws<ArgumentException>(() => client.WriteBasePosDataPlural(0, new BasePosistion[] { null }, out _));
+            Assert.Throws<ArgumentException>(() => client.WritePosDataPlural(0, new Position[] { null }, out _));
+            Assert.Throws<ArgumentException>(() => client.WriteBasePosDataPlural(0, new BasePosition[] { null }, out _));
             Assert.Empty(server.ReceivedPackets);
         }
 
@@ -400,11 +400,11 @@ namespace YRCC.Tests
             Assert.Equal(0x1F, client.WriteRealDataPlural(0, new float[YHSES.PLURAL_REAL_MAX + 1], out _));
             Assert.Equal(0x1F, client.WriteStrDataPlural(0, new string[YHSES.PLURAL_STR_MAX + 1], out _));
             Assert.Equal(0x1F, client.WritePosDataPlural(0,
-                Enumerable.Range(0, YHSES.PLURAL_POS_MAX + 1).Select(_ => new Posistion()).ToArray(), out _));
+                Enumerable.Range(0, YHSES.PLURAL_POS_MAX + 1).Select(_ => new Position()).ToArray(), out _));
             Assert.Equal(0x1F, client.WriteBasePosDataPlural(0,
-                Enumerable.Range(0, YHSES.PLURAL_BASE_POS_MAX + 1).Select(_ => new BasePosistion()).ToArray(), out _));
+                Enumerable.Range(0, YHSES.PLURAL_BASE_POS_MAX + 1).Select(_ => new BasePosition()).ToArray(), out _));
             Assert.Equal(0x1F, client.WriteExAxisDataPlural(0,
-                Enumerable.Range(0, YHSES.PLURAL_EX_AXIS_MAX + 1).Select(_ => new BasePosistion()).ToArray(), out _));
+                Enumerable.Range(0, YHSES.PLURAL_EX_AXIS_MAX + 1).Select(_ => new BasePosition()).ToArray(), out _));
 
             Assert.Equal(10, server.ReceivedPackets.Count);
         }
@@ -427,9 +427,9 @@ namespace YRCC.Tests
             Assert.Equal(0, client.WriteRealDataPlural(0, new float[YHSES.PLURAL_REAL_MAX], out _));
             Assert.Equal(0, client.WriteStrDataPlural(0, new string[YHSES.PLURAL_STR_MAX], out _));
             Assert.Equal(0, client.WritePosDataPlural(0,
-                Enumerable.Range(0, YHSES.PLURAL_POS_MAX).Select(_ => new Posistion()).ToArray(), out _));
+                Enumerable.Range(0, YHSES.PLURAL_POS_MAX).Select(_ => new Position()).ToArray(), out _));
             Assert.Equal(0, client.WriteBasePosDataPlural(0,
-                Enumerable.Range(0, YHSES.PLURAL_BASE_POS_MAX).Select(_ => new BasePosistion()).ToArray(), out _));
+                Enumerable.Range(0, YHSES.PLURAL_BASE_POS_MAX).Select(_ => new BasePosition()).ToArray(), out _));
 
             Assert.InRange(maxPayload, 1, PacketHeader.MAX_DATA_SIZE);
         }

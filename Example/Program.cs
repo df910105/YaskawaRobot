@@ -91,12 +91,12 @@ namespace Example
                 ErrMsg(rt, err);
 
                 //RCC06
-                Posistion r = new Posistion();
+                Position r = new Position();
                 rt = yrc1000.ReadRobotPos(1, ref r, out err);
                 ErrMsg(rt, err);
                 Console.WriteLine(r);
                 //RCC06
-                Posistion r1 = new Posistion();
+                Position r1 = new Position();
                 rt = yrc1000.ReadRobotPos(101, ref r1, out err);
                 ErrMsg(rt, err);
                 Console.WriteLine(r1);
@@ -194,7 +194,7 @@ namespace Example
                 ErrMsg(rt, err);
 
                 //RCC16
-                Posistion p = new Posistion();
+                Position p = new Position();
                 rt = yrc1000.ReadPosData(0, ref p, out err);
                 ErrMsg(rt, err);
                 Console.WriteLine(p);
@@ -303,7 +303,7 @@ namespace Example
                 LogTorqueByPosture(yrc1000, 1);
 
                 //RCC17 基底位置變數 BP（讀 BP000，寫入 BP001 後讀回比對）
-                BasePosistion bp = new BasePosistion();
+                BasePosition bp = new BasePosition();
                 rt = yrc1000.ReadBasePosData(0, ref bp, out err);
                 Console.WriteLine(bp);
                 ErrMsg(rt, err);
@@ -316,7 +316,7 @@ namespace Example
                 ErrMsg(rt, err);
 
                 //RCC18 外部軸變數 EX（DataType 只能是 0: Pulse；讀 EX000，寫入 EX001 後讀回比對）
-                BasePosistion ex = new BasePosistion();
+                BasePosition ex = new BasePosition();
                 rt = yrc1000.ReadExAxisData(0, ref ex, out err);
                 Console.WriteLine(ex);
                 ErrMsg(rt, err);
@@ -367,7 +367,7 @@ namespace Example
                 ErrMsg(rt, err);
 
                 //RCC34 P 變數：讀 P000~P002（BP、EX 用法相同）
-                Posistion[] ps;
+                Position[] ps;
                 rt = yrc1000.ReadPosDataPlural(0, 3, out ps, out err);
                 foreach (var pos in ps) Console.WriteLine(pos);
                 ErrMsg(rt, err);

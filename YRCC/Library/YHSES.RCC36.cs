@@ -20,10 +20,10 @@ namespace YRCC
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
         /// <exception cref="ArgumentOutOfRangeException">count 為負數</exception>
-        public int ReadExAxisDataPlural(ushort start, int count, out BasePosistion[] data, out ushort err_code)
+        public int ReadExAxisDataPlural(ushort start, int count, out BasePosition[] data, out ushort err_code)
         {
             return ReadPlural(0x309, start, count, 36,
-                DecodePluralBasePosistion, out data, out err_code);
+                DecodePluralBasePosition, out data, out err_code);
         }
 
         /// <summary>
@@ -34,10 +34,10 @@ namespace YRCC
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
         /// <exception cref="ArgumentNullException">data 為 null</exception>
-        public int WriteExAxisDataPlural(ushort start, BasePosistion[] data, out ushort err_code)
+        public int WriteExAxisDataPlural(ushort start, BasePosition[] data, out ushort err_code)
         {
             return WritePlural(0x309, start, data,
-                EncodePluralBasePosistion, out err_code);
+                EncodePluralBasePosition, out err_code);
         }
     }
 }

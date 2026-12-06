@@ -20,10 +20,10 @@ namespace YRCC
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
         /// <exception cref="ArgumentOutOfRangeException">count 為負數</exception>
-        public int ReadBasePosDataPlural(ushort start, int count, out BasePosistion[] data, out ushort err_code)
+        public int ReadBasePosDataPlural(ushort start, int count, out BasePosition[] data, out ushort err_code)
         {
             return ReadPlural(0x308, start, count, 36,
-                DecodePluralBasePosistion, out data, out err_code);
+                DecodePluralBasePosition, out data, out err_code);
         }
 
         /// <summary>
@@ -34,22 +34,22 @@ namespace YRCC
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
         /// <exception cref="ArgumentNullException">data 為 null</exception>
-        public int WriteBasePosDataPlural(ushort start, BasePosistion[] data, out ushort err_code)
+        public int WriteBasePosDataPlural(ushort start, BasePosition[] data, out ushort err_code)
         {
             return WritePlural(0x308, start, data,
-                EncodePluralBasePosistion, out err_code);
+                EncodePluralBasePosition, out err_code);
         }
 
-        private static BasePosistion DecodePluralBasePosistion(byte[] data, int offset)
+        private static BasePosition DecodePluralBasePosition(byte[] data, int offset)
         {
-            return new BasePosistion
+            return new BasePosition
             {
                 DataType = BitConverter.ToUInt32(data, offset),
                 AxisData = DecodePluralAxis(data, offset + 4)
             };
         }
 
-        private byte[] EncodePluralBasePosistion(BasePosistion value)
+        private byte[] EncodePluralBasePosition(BasePosition value)
         {
             if (value == null) throw new ArgumentException("Position elements must not be null.", "data");
             return ParsePositionDataBytes(value);

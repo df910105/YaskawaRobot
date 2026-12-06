@@ -97,9 +97,9 @@ namespace YRCC.Tests
         }
 
         [Fact]
-        public void BasePosistion_InitializesAxisDataByDefault()
+        public void BasePosition_InitializesAxisDataByDefault()
         {
-            var bp = new BasePosistion();
+            var bp = new BasePosition();
             Assert.NotNull(bp.AxisData);
         }
 
@@ -129,7 +129,7 @@ namespace YRCC.Tests
 
             using var client = new YHSES("127.0.0.1", 1000) { PORT_ROBOT_CONTROL = server.Port };
 
-            var writePos = new BasePosistion
+            var writePos = new BasePosition
             {
                 DataType = 16,
                 AxisData = new Axis { Axis_1 = 123456, Axis_2 = -654321, Axis_3 = 5000 }
@@ -139,7 +139,7 @@ namespace YRCC.Tests
             Assert.Equal(0, writeStatus);
             Assert.Equal((ushort)0, writeErr);
 
-            var readPos = new BasePosistion();
+            var readPos = new BasePosition();
             int readStatus = client.ReadBasePosData(5, ref readPos, out ushort readErr);
             Assert.Equal(0, readStatus);
             Assert.Equal((ushort)0, readErr);
@@ -172,7 +172,7 @@ namespace YRCC.Tests
 
             using var client = new YHSES("127.0.0.1", 1000) { PORT_ROBOT_CONTROL = server.Port };
 
-            var writeEx = new BasePosistion
+            var writeEx = new BasePosition
             {
                 DataType = 0,
                 AxisData = new Axis { Axis_1 = 500, Axis_2 = 600, Axis_3 = 700, Axis_8 = -99 }
@@ -181,7 +181,7 @@ namespace YRCC.Tests
             Assert.Equal(0, client.WriteExAxisData(12, writeEx, out ushort wErr));
             Assert.Equal((ushort)0, wErr);
 
-            BasePosistion readEx = null;
+            BasePosition readEx = null;
             Assert.Equal(0, client.ReadExAxisData(12, ref readEx, out ushort rErr));
             Assert.Equal((ushort)0, rErr);
             Assert.Equal(0u, readEx.DataType);
@@ -664,7 +664,7 @@ namespace YRCC.Tests
             });
 
             using var client = new YHSES("127.0.0.1", 1000) { PORT_ROBOT_CONTROL = server.Port };
-            var original = new Posistion
+            var original = new Position
             {
                 DataType = 16,
                 Figure = 2,
@@ -687,7 +687,7 @@ namespace YRCC.Tests
             Assert.Equal(0, client.WritePosData(7, original, out ushort writeErr));
             Assert.Equal((ushort)0, writeErr);
 
-            var read = new Posistion();
+            var read = new Position();
             Assert.Equal(0, client.ReadPosData(7, ref read, out ushort readErr));
             Assert.Equal((ushort)0, readErr);
             Assert.Equal(original.DataType, read.DataType);
@@ -704,7 +704,7 @@ namespace YRCC.Tests
             Assert.Equal(original.AxisData.Axis_7, read.AxisData.Axis_7);
             Assert.Equal(original.AxisData.Axis_8, read.AxisData.Axis_8);
 
-            var robotPosition = new Posistion();
+            var robotPosition = new Position();
             Assert.Equal(0, client.ReadRobotPos(7, ref robotPosition, out ushort robotErr));
             Assert.Equal((ushort)0, robotErr);
             Assert.Equal(original.DataType, robotPosition.DataType);
@@ -718,13 +718,13 @@ namespace YRCC.Tests
             var axis = new Axis { Axis_1 = 1000, Axis_2 = -2000, Axis_8 = 8 };
             Assert.Equal("1: 1000, 2: -2000, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 8", axis.ToString());
 
-            var pulsePosition = new Posistion { DataType = 0, AxisData = axis };
+            var pulsePosition = new Position { DataType = 0, AxisData = axis };
             Assert.Contains("DataType: 0 (Pulse)", pulsePosition.ToString());
 
-            var coordinatePosition = new Posistion { DataType = 16, AxisData = axis };
+            var coordinatePosition = new Position { DataType = 16, AxisData = axis };
             Assert.Contains("X: 1.000, Y: -2.000", coordinatePosition.ToString());
 
-            var unsupportedPosition = new Posistion { DataType = 1, AxisData = axis };
+            var unsupportedPosition = new Position { DataType = 1, AxisData = axis };
             Assert.Equal("Undefined data type", unsupportedPosition.ToString());
         }
 
@@ -841,7 +841,7 @@ namespace YRCC.Tests
             var axis = new Axis { Axis_1 = 1, Axis_8 = -8 };
             Assert.Equal(
                 $"DataType: 16,\r\nAxisData:\r\n{axis}\r\n",
-                new BasePosistion { DataType = 16, AxisData = axis }.ToString());
+                new BasePosition { DataType = 16, AxisData = axis }.ToString());
         }
 
         [Fact]

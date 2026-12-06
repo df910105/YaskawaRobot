@@ -13,7 +13,7 @@ namespace YRCC
         /// <param name="config">基底位置資料（DataType: 0=Pulse, 16=基底座標 μm）</param>
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
-        public int ReadBasePosData(ushort number, ref BasePosistion config, out ushort err_code)
+        public int ReadBasePosData(ushort number, ref BasePosition config, out ushort err_code)
         {
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
                 0x80, number, 0, 0x01,
@@ -22,7 +22,7 @@ namespace YRCC
             err_code = ans.added_status;
             if (ans.status == ERROR_SUCCESS)
             {
-                if (config == null) config = new BasePosistion();
+                if (config == null) config = new BasePosition();
                 if (config.AxisData == null) config.AxisData = new Axis();
                 config.DataType = ans.data.Length >= 4 ? BitConverter.ToUInt32(ans.data, 0) : 0;
                 config.AxisData.Axis_1 = ans.data.Length >= 8 ? BitConverter.ToInt32(ans.data, 4) : 0;
@@ -44,7 +44,7 @@ namespace YRCC
         /// <param name="config">基底位置資料（DataType: 0=Pulse, 16=基底座標 μm）</param>
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
-        public int WriteBasePosData(ushort number, BasePosistion config, out ushort err_code)
+        public int WriteBasePosData(ushort number, BasePosition config, out ushort err_code)
         {
             var bytes = ParsePositionDataBytes(config);
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
@@ -55,7 +55,7 @@ namespace YRCC
             return ans.status;
         }
 
-        private byte[] ParsePositionDataBytes(BasePosistion config)
+        private byte[] ParsePositionDataBytes(BasePosition config)
         {
             var axis = config.AxisData ?? new Axis();
             return BitConverter.GetBytes(config.DataType)
@@ -74,7 +74,7 @@ namespace YRCC
     /// <summary>
     /// 軸資訊，需自行轉換單位
     /// </summary>
-    public class BasePosistion
+    public class BasePosition
     {
         /// <summary>
         /// 軸型態（0: Pulse, 16: 基底座標）

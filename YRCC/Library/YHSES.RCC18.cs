@@ -12,7 +12,7 @@ namespace YRCC
         /// <param name="config">外部軸位置資料（DataType: 0=Pulse）</param>
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
-        public int ReadExAxisData(ushort number, ref BasePosistion config, out ushort err_code)
+        public int ReadExAxisData(ushort number, ref BasePosition config, out ushort err_code)
         {
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
                 0x81, number, 0, 0x01,
@@ -21,7 +21,7 @@ namespace YRCC
             err_code = ans.added_status;
             if (ans.status == ERROR_SUCCESS)
             {
-                if (config == null) config = new BasePosistion();
+                if (config == null) config = new BasePosition();
                 if (config.AxisData == null) config.AxisData = new Axis();
                 config.DataType = ans.data.Length >= 4 ? BitConverter.ToUInt32(ans.data, 0) : 0;
                 config.AxisData.Axis_1 = ans.data.Length >= 8 ? BitConverter.ToInt32(ans.data, 4) : 0;
@@ -43,7 +43,7 @@ namespace YRCC
         /// <param name="config">外部軸位置資料（DataType: 0=Pulse）</param>
         /// <param name="err_code">附加錯誤碼</param>
         /// <returns>狀態碼（0 表示成功）</returns>
-        public int WriteExAxisData(ushort number, BasePosistion config, out ushort err_code)
+        public int WriteExAxisData(ushort number, BasePosition config, out ushort err_code)
         {
             var bytes = ParsePositionDataBytes(config);
             var req = new PacketReq(PacketHeader.HEADER_DIVISION_ROBOT_CONTROL, 0,
