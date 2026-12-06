@@ -40,6 +40,8 @@ Only throw before sending when the controller would misread the packet instead o
 - null arrays or elements that can't be encoded
 - negative counts (they become huge `uint` values)
 
+Exception, a safety gate rather than validation: commands that move the robot (`MoveCartesian` 0x8A, `MovePulse` 0x8B) throw `InvalidOperationException` before sending unless `YHSES.EnableMotionCommands` is true (default false). They are marked experimental (not hardware-verified). Any new motion command must call `EnsureMotionCommandsEnabled` first.
+
 ### Transport notes
 - `Transmit` is serialized by `SocketLock`; it connects lazily and disconnects after the call if it had to connect.
 - Socket errors do not throw: they are converted via `GenerateErrorAnsPacket` into an answer with `ERROR_CONNECTION` (1) and the socket error code as `added_status`, and `IsConnectOK` is updated. Note that 1 can't be told apart from a controller status of 1 (see TODO.md).

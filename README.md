@@ -92,8 +92,8 @@ Based on the manual [178942-1CD](#ref). "Tested" means tested on a YRC1000. "Unt
 | 0x309 | `ReadExAxisDataPlural` / `WriteExAxisDataPlural` | Untested |
 | 0x30A | `ReadAlarmDataWithSubCode` | Untested |
 | 0x30B | `ReadAlarmHistoryWithSubCode` | Untested |
-| 0x8A | `MoveCartesian` | Untested, moves the robot |
-| 0x8B | `MovePulse` | Untested, moves the robot |
+| 0x8A | `MoveCartesian` | Experimental, untested, moves the robot. Disabled unless `EnableMotionCommands = true` |
+| 0x8B | `MovePulse` | Experimental, untested, moves the robot. Disabled unless `EnableMotionCommands = true` |
 | 0x8C | `ReadStr32Data` / `WriteStr32Data` | Untested |
 | 0x30C | `ReadStr32DataPlural` / `WriteStr32DataPlural` | Untested |
 | 0x0411 | `ReadEncoderTemperature` | Untested, needs YAS4.81 or later, the unit is not documented |
